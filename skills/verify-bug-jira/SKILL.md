@@ -8,16 +8,17 @@ description: "Use when asked to verify/retest/validate a Jira bug (link or key l
 Mục tiêu: đọc bug → retest trên môi trường → chụp evidence → viết comment Jira theo mẫu team (ACCEPT PASSED / REOPEN). Không tự ghi vào Jira.
 
 ## 1. Đọc ticket
-Thứ tự thử (dừng ở cách đầu tiên thành công, không retry cách đã lỗi):
-1. Atlassian MCP (`mcp__Atlassian__getJiraIssue`, cloudId `76777379-33c9-48c0-8e38-0d53c8361d0b`, fields gồm description, comment, attachment, issuelinks, parent). Lỗi "permission to connect from this IP address" → bỏ qua, sang bước 2.
-2. Script `jira_reader.py` trong `~/Projects/CLAUDE` (xin `device_request_folder_access` nếu chưa connect):
-   `cd $HOME/mnt/CLAUDE && env -u JIRA_BASE_URL -u JIRA_EMAIL -u JIRA_API_TOKEN python3 jira_reader.py <KEY> -o jira`
-   - Nếu `Tunnel connection failed: 403` (egress chặn atlassian.net): đưa người dùng lệnh chạy trên Terminal Mac rồi chờ "xong":
+Đọc bằng `scripts/jira_reader.py` trong project __PROJECT_NAME__, theo skill `jira-links-via-mcp`. Không dùng Atlassian MCP (bị chặn IP); không mở Chrome để đọc Jira.
+1. Đã có `jira/<KEY>.md` mới thì đọc luôn: `cd $HOME/mnt/__PROJECT_NAME__ && cat jira/<KEY>.md`.
+2. Chưa có: thử chạy trong `device_bash`:
+   `cd $HOME/mnt/__PROJECT_NAME__ && env -u JIRA_BASE_URL -u JIRA_EMAIL -u JIRA_API_TOKEN python3 scripts/jira_reader.py <KEY> --config ~/Projects/CLAUDE/jira_config.json -o jira`
+   - Nếu `Tunnel connection failed: 403` / `403 from proxy` (egress chặn atlassian.net): đưa người dùng lệnh chạy trong Terminal Mac rồi chờ "xong":
      ```bash
-     cd ~/Projects/CLAUDE && unset JIRA_BASE_URL JIRA_EMAIL JIRA_API_TOKEN && python3 jira_reader.py <KEY> -o jira
+     cd __PROJECT_DIR__ && unset JIRA_BASE_URL JIRA_EMAIL JIRA_API_TOKEN && python3 scripts/jira_reader.py <KEY> --config ~/Projects/CLAUDE/jira_config.json -o jira
      ```
+   - Cần xem ảnh hoặc video trong bug thì thêm `--download-attachments`, sau đó `device_stage_files` rồi Read.
    - Config ở `~/Projects/CLAUDE/jira_config.json`. Chỉ kiểm tra độ dài/prefix token (~192, `ATATT`), KHÔNG in token.
-3. Đọc `jira/<KEY>.md`, rồi xoá file đó (xin `device_request_delete_permission` một lần nếu `rm` bị chặn).
+3. Đọc `jira/<KEY>.md` (description, AC, comment, attachment, issuelinks, parent).
 
 ## 2. Phân tích bug trước khi test
 Rút ra: môi trường (tag trong title, vd `[DEV STAGE]`), màn hình/feature, Steps to Reproduce, Expected (text trong backtick/quote phải khớp chính xác), Actual cũ, và **comments** (thường chứa làm rõ requirement, vd "500 ký tự gồm khoảng trắng", phạm vi FE/BE).
