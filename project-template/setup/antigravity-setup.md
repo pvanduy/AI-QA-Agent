@@ -55,7 +55,7 @@ npm install -g @anthropic-ai/claude-code
 cd ~/qa-runs && claude            # đăng nhập lần đầu
 claude mcp add antigravity -- npx -y @trishchuk/antigravity-mcp-server
 ```
-Copy `skills/execute-tcs-agent.md` + `skills/delegate-tcs-antigravity.md` vào `~/qa-runs`, và thêm vào `~/qa-runs/CLAUDE.md`:
+Copy `.agents/skills/execute-tcs-agent/SKILL.md` (đổi tên `execute-tcs-agent.md`) + `skills/delegate-tcs-antigravity.md` vào `~/qa-runs`, và thêm vào `~/qa-runs/CLAUDE.md`:
 > Khi chạy TC: theo `delegate-tcs-antigravity.md` — giao thao tác UI cho Antigravity, Claude chỉ điều phối, review và ghi sheet theo `execute-tcs-agent.md`.
 
 ## 4. Chọn cách

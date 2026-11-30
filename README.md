@@ -1,4 +1,4 @@
-# qa-agents-team
+# AI-QA-Agent — bộ skill QA cho Claude (Cowork)
 
 Bộ skill để Claude (Cowork) — và Antigravity/agy — làm QA trên **a2zflow**, Jira `ossworks.atlassian.net`, project **MART**.
 
@@ -18,18 +18,28 @@ Luồng gợi ý: `/generate-testcase MART-xxx` → nhận link sheet → `/run-
 ## Trong repo
 
 ```
-skills/                 Skill Claude (upload vào Claude → Settings → Capabilities → Skills)
+skills/                 Skill Claude — install.sh đóng gói ra dist/*.zip để upload vào Claude
   run-test  validate-bug  create-bug-report  generate-testcase
   start-new-sprint  sprint-cleanup  sprint-epics-via-antigravity
   jira-via-antigravity  jira-links-via-mcp  verify-bug-jira
 project-template/       Thư mục project QA (folder add vào Cowork)
-  CLAUDE.md  GEMINI.md  00-index/  guidelines/  scripts/  skills/  templates/  setup/
-  .agents/skills/       Skill Antigravity (agy) — agy tự đọc khi chạy trong project
+  CLAUDE.md             Quy tắc cho Claude (Jira, lệnh nhanh, model theo việc)
+  GEMINI.md             Quy tắc cho Antigravity (agy)
+  00-index/README.md    Mục lục + quy ước đặt tên file
+  guidelines/           Chuẩn QA + prompt sinh test case
+  scripts/              jira_ops.py, jira_reader.py, validate_testcases_csv.py, sprint_cleanup.py
+  skills/               Tài liệu tham khảo dùng chung (execute-tcs-ref/, start-new-sprint-detail.md,
+                        delegate-tcs-antigravity.md)
+  templates/            Brief/schema cho agy, mẫu writeback, run log
+  setup/                Cài Antigravity
+  .agents/skills/       Skill Antigravity (agy tự đọc khi chạy trong project)
 install.sh              Cài / cập nhật cho từng người
-tools/                  Dành cho người maintain repo
+tools/
+  export_from_project.py  Maintainer: đưa thay đổi từ project của mình về repo
+  obsolete.txt            File đã bỏ — install.sh --update chuyển sang *.bak, export bỏ qua
 ```
 
-File trong repo dùng placeholder (`__PROJECT_DIR__`, `__QC_NAME__`…); `install.sh` điền đúng tên và đường dẫn của từng người. **Không commit token, `tickets/`, `jira-out/`.**
+File trong repo dùng placeholder (`__PROJECT_DIR__`, `__QC_NAME__`…); `install.sh` điền đúng tên và đường dẫn của từng người. **Không commit token, `.env`, `tickets/`, `jira-out/`.**
 
 ## 1. Cần có trước
 
@@ -41,7 +51,7 @@ File trong repo dùng placeholder (`__PROJECT_DIR__`, `__QC_NAME__`…); `instal
 ## 2. Cài lần đầu
 
 ```bash
-git clone <URL repo> ~/Projects/qa-agents-team
+git clone https://github.com/pvanduy/AI-QA-Agent.git ~/Projects/qa-agents-team
 cd ~/Projects/qa-agents-team
 bash install.sh
 ```

@@ -5,7 +5,7 @@ description: Use when executing a2zflow test cases and the antigravity MCP tools
 
 # Delegate TC execution to Antigravity — v2 (2026-10-31)
 
-Mở rộng `skills/execute-tcs-agent.md`. Mọi quy tắc trong file đó vẫn áp dụng (§0, §7, §9, §10, §11, §12), **trừ** 3 điểm file này ghi đè:
+Mở rộng skill `run-test` (agy: skill `execute-tcs-agent`). Mọi quy tắc trong file đó vẫn áp dụng (§0, §7, §9, §10, §11, §12), **trừ** 3 điểm file này ghi đè:
 1. agy thao tác UI và chụp evidence (không phải Claude).
 2. Sheet được ghi **sau review, theo lô** (ghi đè §0.6 "ghi ngay sau mỗi TC"); `sheet-writeback.csv` + run log là bản backup.
 3. Người ghi sheet là agy (option A) hoặc user (option B), không phải Claude.
@@ -109,7 +109,7 @@ Trước khi xuất, kiểm bằng script: không ô nào bắt đầu bằng `=
 Jira; bước side-effect §9; credential; sửa định nghĩa TC; ghi sheet ngoài các cột trong `sheet-writeback.csv`; ghi file ngoài `tickets/*/runs/`.
 
 ## 10. Khi agy lỗi
-- Timeout / status ≠ SUCCESS / `state: error`: thử lại batch 1 lần với ít TC hơn; vẫn lỗi → Claude chạy bằng Chrome theo execute-tcs-agent, ghi lý do vào run log.
+- Timeout / status ≠ SUCCESS / `state: error`: thử lại batch 1 lần với ít TC hơn; vẫn lỗi → Claude chạy bằng Chrome theo skill `run-test`, ghi lý do vào run log.
 - Soft-deny quyền (stderr có notice, kết quả thiếu bước hoặc thiếu ảnh): dừng giao, báo user bổ sung `settings.json`.
 - Timeout giữa chừng: TC có trong `results.json` giữ nguyên; TC thiếu → batch mới chỉ gồm các TC đó.
-- Thiếu `antigravity health` OK → chạy hoàn toàn theo `execute-tcs-agent.md`, báo user 1 dòng.
+- Thiếu `antigravity health` OK → chạy hoàn toàn theo skill `run-test`, báo user 1 dòng.

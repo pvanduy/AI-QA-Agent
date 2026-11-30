@@ -69,7 +69,7 @@ done
 step "3. Tạo / cập nhật thư mục project"
 mkdir -p "$PROJECT_DIR/tickets" "$PROJECT_DIR/jira-out"
 TMPF="$(mktemp)"
-( cd "$HERE/project-template" && find . -type f ! -name .DS_Store ) | while read -r f; do
+( cd "$HERE/project-template" && find . -type f ! -name .DS_Store ! -path '*/__pycache__/*' ) | while read -r f; do
   rel="${f#./}"; dst="$PROJECT_DIR/$rel"
   mkdir -p "$(dirname "$dst")"
   cp "$HERE/project-template/$rel" "$TMPF"; personalize "$TMPF"
@@ -86,6 +86,14 @@ TMPF="$(mktemp)"
   esac
 done
 rm -f "$TMPF"
+
+# Dọn file đã bỏ khỏi template (tools/obsolete.txt) — chuyển sang .bak, không xoá hẳn
+if [ -f "$HERE/tools/obsolete.txt" ]; then
+  grep -v '^\s*#' "$HERE/tools/obsolete.txt" | sed '/^\s*$/d' | while read -r rel; do
+    t="$PROJECT_DIR/$rel"
+    if [ -e "$t" ] && [ ! -e "$t.bak" ]; then mv "$t" "$t.bak"; warn "Đã bỏ: $rel (lưu $rel.bak)"; fi
+  done
+fi
 ok "Project sẵn sàng: $PROJECT_DIR"
 ok "Skill Antigravity (agy) nằm sẵn ở $PROJECT_DIR/.agents/skills, quy tắc ở GEMINI.md"
 

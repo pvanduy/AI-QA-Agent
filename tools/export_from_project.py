@@ -81,6 +81,17 @@ def main():
             shutil.copy2(s, d)
         print(f"  ✔ {item}")
 
+    obs = repo / "tools" / "obsolete.txt"
+    if obs.exists():
+        for line in obs.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#"):
+                x = tpl / line
+                if x.is_dir():
+                    shutil.rmtree(x); print(f"  - bỏ (obsolete): {line}")
+                elif x.exists():
+                    x.unlink(); print(f"  - bỏ (obsolete): {line}")
+
     rules = personal_rules(a.home.rstrip("/"), pname, a.name, a.email)
     changed = [p for base in (tpl, repo / "skills") for p in base.rglob("*")
                if p.is_file() and scrub(p, rules)]

@@ -1,11 +1,23 @@
+# OS / editor
 .DS_Store
+.idea/
+.vscode/
+
+# Secrets — không bao giờ commit
+.env
+.env.*
+jira_config.json
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+
+# Output của install.sh / dữ liệu ticket cá nhân
 dist/
 *.bak
 *.new
-# Không bao giờ commit token / dữ liệu ticket
-jira_config.json
 tickets/
 jira-out/
 jira/
+outputs/

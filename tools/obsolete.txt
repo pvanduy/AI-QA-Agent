@@ -1,0 +1,9 @@
+# File đã bỏ khỏi project-template (đường dẫn tương đối trong project).
+# install.sh --update: đổi tên thành *.bak nếu còn trong project của bạn.
+# tools/export_from_project.py: không copy lại vào repo.
+skills/verify-bug-jira.md
+skills/execute-tcs-agent.md
+skills/jira-links-via-mcp.md
+skills/jira-reader-python.md
+.agents/skills/jira-reader-python
+.agents/skills/delegate-tcs-antigravity
