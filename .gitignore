@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+dist/
+*.bak
+*.new
+# Không bao giờ commit token / dữ liệu ticket
+jira_config.json
+tickets/
+jira-out/
+jira/
