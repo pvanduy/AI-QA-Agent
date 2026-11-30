@@ -1,34 +1,34 @@
-# Start new sprint — chi tiết
+# Start new sprint — details
 
-Tách từ `CLAUDE.md`. Đọc file này khi user nói "start new sprint" / "sprint mới" / "new sprint" / "bắt đầu sprint" / "kickoff sprint".
+Split from `CLAUDE.md`. Read when the user says "start new sprint" / "sprint mới" / "new sprint" / "bắt đầu sprint" / "kickoff sprint".
 
-Chạy lần lượt 3 skill dưới đây. Mỗi bước kết thúc bằng bảng để user review; chờ user duyệt rồi mới sang bước tiếp.
+Run the 3 skills below in order. Each step ends with a table for user review; wait for approval before the next.
 
-### Bước 1 — Skill `sprint-epics-via-antigravity`
+### Step 1 — Skill `sprint-epics-via-antigravity`
 
-1. Xác định sprint N: user nêu số thì dùng số đó. Không nêu → hỏi user chọn giữa sprint đang active và sprint future gần nhất (đọc danh sách sprint từ board 2929).
-2. Kiểm tra 2 Epic đã tồn tại chưa, rồi chỉ tạo Epic còn thiếu:
+1. Sprint N: use the number the user gives. Otherwise ask them to pick the active sprint or the nearest future sprint (sprint list from board 2929).
+2. Check whether the 2 Epics exist, create only the missing ones:
    - `General Bug Sprint <N>`
    - `Automate Testcases Sprint <N>`
-3. Sprint field của Epic = sprint N, description để trống.
-4. Làm đúng theo skill: bảng review (có cột kết quả kiểm tra tồn tại) → user duyệt → tạo → bảng kết quả.
+3. Epic Sprint field = sprint N, description empty.
+4. Follow the skill: review table (with existence-check column) → approval → create → result table.
 
-### Bước 2 — Skill `jira-via-antigravity` (task QC)
+### Step 2 — Skill `jira-via-antigravity` (QC tasks)
 
-1. Hỏi user dán danh sách ticket ID (hoặc link Jira) của sprint cần tạo task QC. Chưa có ID → dừng sau bước 1 và nhắc user dán ID khi sẵn sàng.
-2. Với mỗi ticket gốc, tạo 2 task là **child work item** (parent = ticket gốc):
-   - `[QC] <title ticket gốc> - Create TCs`
-   - `[QC] <title ticket gốc> - Execute TCs`
-3. Assignee và field QC = __QC_NAME__ (tài khoản Jira trong `jira_config.json`); Sprint theo ticket gốc (ticket gốc không có sprint → hỏi user); description để trống.
-4. Làm đúng theo skill: bảng review → user duyệt → tạo → xác minh.
+1. Ask the user to paste the sprint's ticket IDs (or Jira links). No IDs yet → stop after step 1 and remind them to paste IDs when ready.
+2. Per source ticket, 2 **child work items** (parent = source):
+   - `[QC] <source title> - Create TCs`
+   - `[QC] <source title> - Execute TCs`
+3. Assignee and QC field = __QC_NAME__ (Jira account in `jira_config.json`); Sprint from source (source has none → ask); description empty.
+4. Follow the skill: review table → approval → create → verify.
 
-### Bước 3 — Skill `sprint-cleanup` (dọn file không còn cần)
+### Step 3 — Skill `sprint-cleanup` (remove unneeded files)
 
-1. Sau bước 2 (đã có danh sách ticket của sprint mới), chạy `python3 scripts/sprint_cleanup.py plan --keep <các KEY sprint mới> --sprint <N>` — chỉ liệt kê, không xoá.
-2. Gửi bảng review (mục sẽ xoá, lý do, số file, dung lượng). Nhắc: xoá là **vĩnh viễn**.
-3. User duyệt rõ ("ok", "xoá đi") → `python3 scripts/sprint_cleanup.py apply --confirm` → bảng kết quả. Không duyệt thì không xoá.
-4. Bước 2 bị bỏ qua (chưa có ID ticket) → hỏi user danh sách ticket cần giữ; chưa có → bỏ qua bước 3.
+1. After step 2 (new sprint ticket list known): `python3 scripts/sprint_cleanup.py plan --keep <new sprint KEYs> --sprint <N>` — lists only, deletes nothing.
+2. Send the review table (items, reason, file count, size). Note: deletion is **permanent**.
+3. Explicit approval ("ok", "xoá đi") → `python3 scripts/sprint_cleanup.py apply --confirm` → result table. No approval → no deletion.
+4. Step 2 skipped (no ticket IDs) → ask for the tickets to keep; none → skip step 3.
 
-### Cuối quy trình
+### End
 
-Gửi **một bảng báo cáo tổng hợp**: Epic và task đã tạo (key + link), đã có (bỏ qua), lỗi, file đã dọn, và việc còn chờ user.
+Send **one summary table**: Epics and tasks created (key + link), existing (skipped), errors, files cleaned, and items waiting on the user.

@@ -6,26 +6,27 @@ Your task is to analyze the following requirement and generate a comprehensive t
 
 ---
 
-Step 1 và Step 2 làm nội bộ, không xuất ra. Chỉ xuất kết quả Step 3.
+Do Step 1 and Step 2 internally; do not output them. Output only the Step 3 result.
+Write ALL test case content in English. If the requirement is in another language, translate it; keep UI text, labels and messages that the requirement quotes exactly as written.
 
 Step 1: Clarify Requirement
 - Summarize the requirement in your own words
 - List assumptions (if any)
-- List missing or ambiguous points that need clarification (các điểm này ghi vào cột Note dạng [CẦN LÀM RÕ], xem quy tắc C)
+- List missing or ambiguous points that need clarification (put them in the Note column as [NEEDS CLARIFICATION], see rule C)
 
 ---
 
 Step 2: Coverage Inventory & Test Scenarios
-Trước khi viết test case, liệt kê đầy đủ từ requirement (không bỏ sót, không tự thêm):
-- Từng AC (AC.01, AC.02, ...)
-- Từng business rule/validation (kể cả giới hạn độ dài, khoảng giá trị, thời gian) và AC chứa nó
-- Từng luồng lỗi / error message và AC chứa nó
-- Từng rule phân quyền
-- Từng edge case được nêu trong requirement và AC chứa nó
-- Từng yêu cầu UI cụ thể (text, label, tooltip, empty state, thứ tự hiển thị)
-- Từng điểm tích hợp với module/hệ thống khác
-- Yêu cầu không thuộc AC nào (Scope, Constraint, ...)
-Sau đó sinh scenario từ danh sách này theo đúng "Quy tắc coverage bắt buộc" bên dưới, nhóm theo:
+Before writing test cases, list everything from the requirement (nothing missed, nothing added):
+- Each AC (AC.01, AC.02, ...)
+- Each business rule/validation (including length, value range and time limits) and its AC
+- Each error flow / error message and its AC
+- Each permission rule
+- Each edge case stated in the requirement and its AC
+- Each specific UI requirement (text, label, tooltip, empty state, display order)
+- Each integration point with other modules/systems
+- Requirements outside any AC (Scope, Constraint, ...)
+Then derive scenarios from this list following the "Mandatory coverage rules" below, grouped by:
   - Functional
   - Negative
   - Boundary
@@ -40,69 +41,69 @@ Sau đó sinh scenario từ danh sách này theo đúng "Quy tắc coverage bắ
 Step 3: Generate Detailed Test Cases
 For each scenario, provide:
   - Test Case ID (TC_XXX)
-  - Requirement ID (bắt buộc format: `AC.01`, `AC.02`, ... hoặc ` `, xem quy tắc B)
-  - Type (một trong: Functional, Negative, Boundary, Edge cases, Error Handling, Permission, Integration, UI/UX)
+  - Requirement ID (format: `AC.01`, `AC.02`, ... or ` `, see rule B)
+  - Type (one of: Functional, Negative, Boundary, Edge cases, Error Handling, Permission, Integration, UI/UX)
   - Scenario
   - Test Data
-  - Test Steps (bắt buộc format xuống dòng THẬT (nhấn Enter), TUYỆT ĐỐI KHÔNG dùng 2 ký tự `\n` dạng chữ: Step1. ... <xuống dòng thật> Step2. ... <xuống dòng thật> Step3. ...)
+  - Test Steps (REAL line breaks (Enter) between steps; NEVER the 2 literal characters `\n`: Step1. ... <real line break> Step2. ... <real line break> Step3. ...)
   - Actual Result (N/A)
-  - Expected Result (Viết ngắn gọn dễ hiểu)
+  - Expected Result (short and clear)
   - Severity (Critical/High/Medium/Low)
   - Tags (Smoke / Regression / Sanity)
   - Automation Candidate (Manual / Automation)
   - Status (In-Test/ Done/ N/A)
   - Owner (__QC_NAME__)
-  - Note (Nếu thiếu thông tin để test, vẫn tạo test case và điền [CẦN LÀM RÕ])
+  - Note (if information is missing, still create the test case and add [NEEDS CLARIFICATION])
 
 ---
 
-Quy tắc coverage bắt buộc:
+Mandatory coverage rules:
 
-A. Số test case sinh từ Coverage Inventory (Step 2):
-1. Mỗi AC: 1 test case Happy Path (Functional). AC có nhiều luồng chính khác nhau → mỗi luồng 1 test case.
-2. Mỗi business rule/validation: 1 test case Negative (vi phạm rule). Rule có giới hạn số (độ dài, giá trị, thời gian) → thay bằng 2 test case Boundary: đúng giới hạn và vượt giới hạn 1 đơn vị.
-3. Mỗi luồng lỗi / error message: 1 test case Error Handling.
-4. Mỗi rule phân quyền: 1 test case Permission.
-5. Mỗi edge case nêu trong requirement: 1 test case Edge cases.
-6. Mỗi yêu cầu UI cụ thể: 1 test case UI/UX. Mỗi điểm tích hợp: 1 test case Integration.
+A. Test cases derived from the Coverage Inventory (Step 2):
+1. Each AC: 1 Happy Path test case (Functional). An AC with several distinct main flows → 1 test case per flow.
+2. Each business rule/validation: 1 Negative test case (violating the rule). A rule with a numeric limit (length, value, time) → instead 2 Boundary test cases: exactly at the limit and 1 unit over.
+3. Each error flow / error message: 1 Error Handling test case.
+4. Each permission rule: 1 Permission test case.
+5. Each edge case stated in the requirement: 1 Edge cases test case.
+6. Each specific UI requirement: 1 UI/UX test case. Each integration point: 1 Integration test case.
 
 B. Requirement ID:
-1. Test case liên quan đến AC nào thì ghi AC đó, kể cả Negative, Boundary, Edge cases, Error Handling.
-2. Chỉ để ` ` khi test case không thuộc AC nào, gồm 2 loại:
-   - Yêu cầu có trong requirement nhưng không nằm trong AC nào (Scope, Constraint, ...).
-   - Rủi ro chung theo checklist cố định dưới đây. Xét lần lượt từng mục; chỉ tạo khi feature có liên quan; mỗi mục tối đa 1 test case; ghi "Rủi ro chung: <tên mục>" ở cột Note.
-     a. Lỗi mạng / API lỗi hoặc timeout khi tải hoặc lưu dữ liệu
-     b. User không có quyền xem/sửa (chỉ khi requirement chưa có rule phân quyền)
-     c. Refresh trang hoặc điều hướng đi rồi quay lại giữa chừng
-     d. Nhiều user hoặc nhiều tab cùng thao tác trên cùng dữ liệu
-     e. Dữ liệu lớn (nhiều bản ghi/phần tử) ảnh hưởng hiển thị và hiệu năng
-3. Không tự nghĩ thêm scenario nằm ngoài requirement và ngoài checklist trên.
+1. A test case related to an AC gets that AC, including Negative, Boundary, Edge cases, Error Handling.
+2. Use ` ` only when the test case belongs to no AC, which is one of 2 kinds:
+   - A requirement stated outside any AC (Scope, Constraint, ...).
+   - A general risk from the fixed checklist below. Go through each item; create only when relevant to the feature; at most 1 test case per item; write "General risk: <item name>" in the Note column.
+     a. Network error / API error or timeout when loading or saving data
+     b. User without view/edit permission (only if the requirement has no permission rule)
+     c. Page refresh or navigating away and back mid-flow
+     d. Multiple users or tabs acting on the same data
+     e. Large data (many records/elements) affecting display and performance
+3. Do not invent scenarios outside the requirement and the checklist above.
 
-C. Câu hỏi mở / điểm chưa rõ:
-1. Ghi "[CẦN LÀM RÕ] <câu hỏi cụ thể>" ở cột Note của test case liên quan.
-2. Không tạo test case riêng chỉ để đặt câu hỏi. Hành vi chưa rõ thì vẫn viết test case theo cách hiểu hợp lý nhất và ghi giả định kèm câu hỏi ở Note.
+C. Open questions / unclear points:
+1. Write "[NEEDS CLARIFICATION] <specific question>" in the Note column of the related test case.
+2. Do not create a test case only to ask a question. If behavior is unclear, still write the test case using the most reasonable interpretation and note the assumption with the question.
 
-D. Độ chi tiết:
-1. Mỗi test case kiểm tra đúng 1 hành vi/quy tắc. Không gộp nhiều scenario khác nhau vào 1 test case.
-2. Expect Result không nối 2 hành vi độc lập (ví dụ sai: "Chỉ hiển thị node lỗi; sắp xếp đúng thứ tự" → tách 2 test case).
+D. Granularity:
+1. Each test case checks exactly 1 behavior/rule. Do not merge different scenarios into one test case.
+2. Expect Result must not join 2 independent behaviors (wrong: "Only failed nodes are shown; sorted in the correct order" → split into 2 test cases).
 
-Output bắt buộc (để import Google Sheets):
-- Chỉ trả về 1 khối CSV (comma-separated), không thêm giải thích.
-- Dòng đầu là header đúng thứ tự cột:
+Required output (for Google Sheets import):
+- Return only 1 CSV block (comma-separated), no explanation.
+- First line is the header in exactly this column order:
 Test Case ID,Requirement ID,Type,Scenario,Test Data,Test Steps,Actual Result,Expect Result,Severity,Tags,Automation Candidate,Status,Owner,Note
-- Mỗi test case là 1 dòng.
-- Cột `Requirement ID` chỉ được dùng dạng `AC.xx` hoặc ` ` (ví dụ: `AC.01`, ` `).
-- Không thêm tiền tố issue key/project key trong `Requirement ID` (ví dụ sai: `MART-1897 AC.01`).
-- Cột `Test Steps` bắt buộc theo format:
-  Step1. <mô tả bước 1>
-  Step2. <mô tả bước 2>
-  Step3. <mô tả bước 3>
-- Mỗi step phải xuống dòng THẬT (ký tự newline thực sự, giống nhấn phím Enter) trong cùng một cell CSV, KHÔNG dùng ` | `, và TUYỆT ĐỐI KHÔNG dùng chuỗi ký tự `\n` (backslash + n) — đó chỉ là văn bản, Google Sheets sẽ hiển thị nguyên chữ `\n` thay vì xuống dòng.
-- Vì có line break thật bên trong, bắt buộc bọc toàn bộ cell `Test Steps` bằng dấu `"` theo chuẩn CSV (RFC 4180 cho phép newline thật bên trong cell được quote).
-- Các cột khác không xuống dòng trong cell.
-- Không dùng step không đánh số; mỗi step phải là một hành động rõ ràng, ngắn gọn.
-- BẮT BUỘC bọc TẤT CẢ các cột bằng dấu `"` theo chuẩn CSV, kể cả cột không chứa dấu phẩy (ví dụ: `"TC_001"`, `"AC.01"`, `"Medium"`). Không được bỏ sót bất kỳ cột nào.
-- Dấu `"` bên trong nội dung cell phải escape thành `""`.
-- Không thêm cột, không thiếu cột.
+- One test case per line.
+- `Requirement ID` may only be `AC.xx` or ` ` (e.g. `AC.01`, ` `).
+- No issue/project key prefix in `Requirement ID` (wrong: `MART-1897 AC.01`).
+- `Test Steps` format:
+  Step1. <step 1 description>
+  Step2. <step 2 description>
+  Step3. <step 3 description>
+- Each step must be on a REAL new line (an actual newline character, like pressing Enter) inside the same CSV cell; do NOT use ` | `, and NEVER the character sequence `\n` (backslash + n) — that is just text and Google Sheets shows the literal `\n`.
+- Because of the real line breaks, wrap the whole `Test Steps` cell in `"` per CSV (RFC 4180 allows real newlines inside quoted cells).
+- No line breaks inside any other column.
+- No unnumbered steps; each step is one clear, short action.
+- Wrap ALL columns in `"`, even those without commas (e.g. `"TC_001"`, `"AC.01"`, `"Medium"`). Do not skip any column.
+- Escape `"` inside a cell as `""`.
+- No extra or missing columns.
 
-Hãy xuất kết quả ngay theo đúng định dạng CSV.
+Output the result now in exactly this CSV format.

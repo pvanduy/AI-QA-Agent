@@ -39,6 +39,8 @@ tools/
   obsolete.txt            File đã bỏ — install.sh --update chuyển sang *.bak, export bỏ qua
 ```
 
+Skill và tài liệu cho Claude/agy viết bằng **tiếng Anh** để tiết kiệm token; Claude vẫn trả lời bằng tiếng Việt, còn test case, bug report, comment Jira viết bằng tiếng Anh. README và `install.sh` giữ tiếng Việt.
+
 File trong repo dùng placeholder (`__PROJECT_DIR__`, `__QC_NAME__`…); `install.sh` điền đúng tên và đường dẫn của từng người. **Không commit token, `.env`, `tickets/`, `jira-out/`.**
 
 ## 1. Cần có trước

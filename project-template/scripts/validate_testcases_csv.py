@@ -81,8 +81,8 @@ def main():
         if d["Automation Candidate"] not in AUTO: errors.append(f"{tag}: Automation Candidate '{d['Automation Candidate']}' không hợp lệ")
         if d["Status"] not in STATUS: warns.append(f"{tag}: Status '{d['Status']}' ngoài In-Test/Done/N/A")
         if d["Owner"] != "__QC_NAME__": errors.append(f"{tag}: Owner phải là __QC_NAME__")
-        if rid.strip() == "" and "Rủi ro chung" not in d["Note"]:
-            warns.append(f"{tag}: Requirement ID trống nhưng Note không ghi 'Rủi ro chung' — kiểm tra lại có phải Scope/Constraint không")
+        if rid.strip() == "" and "General risk" not in d["Note"] and "Rủi ro chung" not in d["Note"]:
+            warns.append(f"{tag}: Requirement ID trống nhưng Note không ghi 'General risk' — kiểm tra lại có phải Scope/Constraint không")
         if ";" in d["Expect Result"]:
             warns.append(f"{tag}: Expect Result có ';' — kiểm tra có đang gộp 2 hành vi (quy tắc D.2)")
 
@@ -93,7 +93,7 @@ def main():
 
     print(f"File: {path}\nSố test case: {len(body)}")
     print("Theo Type: " + ", ".join(f"{t} {types[t]}" for t in TYPES if types[t]))
-    print(f"Có [CẦN LÀM RÕ]: {sum('[CẦN LÀM RÕ]' in r[13] for r in body if len(r) == 14)}")
+    print(f"Có [NEEDS CLARIFICATION]: {sum(('[NEEDS CLARIFICATION]' in r[13] or '[CẦN LÀM RÕ]' in r[13]) for r in body if len(r) == 14)}")
     for e in errors: print("LỖI   " + e)
     for w in warns: print("C.BÁO " + w)
     print("KẾT QUẢ: " + ("OK" if not errors else f"{len(errors)} lỗi"))

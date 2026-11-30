@@ -1,57 +1,59 @@
 # A2Z — QA Context Index
 
-Project QA a2zflow: **review requirement → define TCs → execute TCs → verify bug → bug report**.
-Cập nhật cấu trúc: 2026-11-30.
+QA project for a2zflow: **review requirement → define TCs → execute TCs → verify bugs → bug reports**.
+Structure updated: 2026-11-30.
 
-## Cấu trúc
+## Structure
 
 ```
-CLAUDE.md                            ← quy tắc cho Claude (đọc đầu tiên)
-GEMINI.md                            ← quy tắc cho Antigravity (agy)
-00-index/README.md                   ← file này (index + quy ước)
-guidelines/                          ← chuẩn của team, ít thay đổi
+CLAUDE.md                            ← rules for Claude (read first)
+GEMINI.md                            ← rules for Antigravity (agy)
+00-index/README.md                   ← this file (index + conventions)
+guidelines/                          ← team standards, rarely change
   QA_QC-Working-Guideline.md
   testcase-generation-prompt.txt
-skills/                              ← tài liệu tham khảo cho skill Claude
-  execute-tcs-ref/                   ← sheet-io.md, reporting.md, a2zflow-notes.md (dùng bởi run-test)
-  start-new-sprint-detail.md         ← chi tiết 3 bước "start new sprint"
-  delegate-tcs-antigravity.md        ← luồng v2: Claude điều phối, agy chạy TC
-.agents/skills/                      ← skill cho agy
-templates/                           ← brief/schema cho agy, sheet-writeback.csv, run-log.md
-setup/antigravity-setup.md           ← cài agy
+skills/                              ← reference docs for Claude skills
+  execute-tcs-ref/                   ← sheet-io.md, reporting.md, a2zflow-notes.md (used by run-test)
+  start-new-sprint-detail.md         ← details of the 3 "start new sprint" steps
+  delegate-tcs-antigravity.md        ← v2 flow: Claude orchestrates, agy runs TCs
+.agents/skills/                      ← skills for agy
+templates/                           ← agy brief/schema, sheet-writeback.csv, run-log.md
+setup/antigravity-setup.md           ← agy setup
 scripts/
-  jira_reader.py                     ← đọc ticket (description, AC, comment, attachment)
-  jira_ops.py                        ← thao tác Jira: epic sprint, task QC, bug/task, đọc/xoá
-  validate_testcases_csv.py          ← kiểm tra CSV test case trước khi import Sheets
-  sprint_cleanup.py                  ← dọn file cũ khi start new sprint (plan → apply --confirm)
-jira/<KEY>.md                        ← output của jira_reader.py
-jira-out/                            ← output của jira_ops.py (latest.md, plan_*.json)
-tickets/<KEY>/                       ← output theo từng Jira ticket
+  jira_reader.py                     ← read tickets (description, AC, comments, attachments)
+  jira_ops.py                        ← Jira ops: sprint epics, QC tasks, bug/task, read/delete
+  validate_testcases_csv.py          ← validate test case CSV before Sheets import
+  sprint_cleanup.py                  ← clean old files at start new sprint (plan → apply --confirm)
+jira/<KEY>.md                        ← jira_reader.py output
+jira-out/                            ← jira_ops.py output (latest.md, plan_*.json)
+tickets/<KEY>/                       ← per-ticket output
   testcases_<YYYY-MM-DD>.csv  sheet-link.md
-  runs/<YYYY-MM-DD>_<scope>/          ← mỗi lần chạy TC
+  runs/<YYYY-MM-DD>_<scope>/          ← one per TC run
     plan.md  sheet-writeback.csv  writeback-verify.json  run-log.md  bug-drafts.md
     batch-NN/  brief.json  status.json  results.json  review.json  evidence/
-  bugs/<TC_ID>.png                   ← ảnh cho bug report
+  bugs/<TC_ID>.png                   ← images for bug reports
 ```
 
-Skill chính (run-test, validate-bug, create-bug-report, generate-testcase, start-new-sprint, sprint-cleanup, jira-…, verify-bug-jira) cài trong Claude → Settings → Capabilities → Skills, không nằm trong folder này.
+Main skills (run-test, validate-bug, create-bug-report, generate-testcase, start-new-sprint, sprint-cleanup, jira-…, verify-bug-jira) are installed in Claude → Settings → Capabilities → Skills, not in this folder.
 
-## Luồng chạy TC
+## TC execution flow
 
-| Bước | Ai làm |
+| Step | Who |
 |---|---|
-| Đọc sheet, validate, chia batch | Claude |
-| Chạy TC, chụp evidence | Claude (Chrome) hoặc agy nếu có — xem `skills/delegate-tcs-antigravity.md` |
+| Read sheet, validate, batch | Claude |
+| Run TCs, capture evidence | Claude (Chrome) or agy if available — see `skills/delegate-tcs-antigravity.md` |
 | Review FAILED/BLOCKED + spot-check | Claude |
-| Ghi sheet (một lần sau review) | Claude / agy / user |
-| Run log, bug report | Claude (`create-bug-report`) |
+| Write sheet (once, after review) | Claude / agy / user |
+| Run log, bug reports | Claude (`create-bug-report`) |
 
-## Quy ước
+## Conventions
 
-- **Đặt tên file ticket:** `tickets/<KEY>/<loại>_<YYYY-MM-DD>.<ext>` — loại: `testcases`, `review`. Mỗi lần chạy TC dùng `tickets/<KEY>/runs/<YYYY-MM-DD>_<scope>/`.
-- **CSV test case:** theo `guidelines/testcase-generation-prompt.txt` (mọi cell bọc `"`, Test Steps xuống dòng thật); kiểm tra bằng `scripts/validate_testcases_csv.py` (`--fix` để sửa format).
-- **Status:** `In-Test` (chưa chạy) · `PASSED` · `FAILED` · `BLOCKED`. Note dạng `[EXEC <YYYY-MM-DD> <ENV>] ...` (+ `via agy` / `verified by Claude`).
-- **Sheet ghi một lần sau review** (không ghi từng TC); `sheet-writeback.csv` là bản backup.
-- **Môi trường mặc định:** `https://dev.a2zflow.ai/en/overview`. Không bao giờ production.
-- **Đọc Jira:** luôn dùng `scripts/jira_reader.py` (`--config ~/Projects/CLAUDE/jira_config.json -o jira`). Không dùng Atlassian MCP (bị chặn IP). `jira_ops.py read` chỉ để xem nhanh status/sprint/children.
-- Doc mới do Claude tạo đặt đúng thư mục ở trên.
+- **Language:** instructions and work output (test cases, Actual Result, Notes, bugs, Jira comments) in English; reply to the user in Vietnamese.
+- **Ticket file names:** `tickets/<KEY>/<type>_<YYYY-MM-DD>.<ext>` — type: `testcases`, `review`. Each TC run uses `tickets/<KEY>/runs/<YYYY-MM-DD>_<scope>/`.
+- **Test case CSV:** per `guidelines/testcase-generation-prompt.txt` (all cells quoted, real line breaks in Test Steps); validate with `scripts/validate_testcases_csv.py` (`--fix` for format).
+- **Markers:** `[NEEDS CLARIFICATION]` (older sheets: `[CẦN LÀM RÕ]`), `General risk: <item>` (older: `Rủi ro chung`).
+- **Status:** `In-Test` (not run) · `PASSED` · `FAILED` · `BLOCKED`. Note format `[EXEC <YYYY-MM-DD> <ENV>] ...` (+ `via agy` / `verified by Claude`).
+- **Sheet written once after review** (not per TC); `sheet-writeback.csv` is the backup.
+- **Default environment:** `https://dev.a2zflow.ai/en/overview`. Never production.
+- **Reading Jira:** always `scripts/jira_reader.py` (`--config ~/Projects/CLAUDE/jira_config.json -o jira`), per skill `jira-links-via-mcp`. No Atlassian MCP (IP-blocked). `jira_ops.py read` only for quick status/sprint/children.
+- New docs Claude creates go in the folders above.

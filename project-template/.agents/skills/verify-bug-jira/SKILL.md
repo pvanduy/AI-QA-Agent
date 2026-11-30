@@ -3,72 +3,72 @@ name: verify-bug-jira
 description: Use when asked to verify/retest/validate a Jira bug (link or key like MART-3190, status READY FOR TESTING) on a2zflow: read ticket, retest in Chrome, capture evidence, draft the Jira comment.
 ---
 
-# Verify (retest) Jira bug trên a2zflow
+# Verify (retest) a Jira bug on a2zflow
 
-Mục tiêu: đọc bug → retest trên môi trường → chụp evidence → viết comment Jira theo mẫu team (ACCEPT PASSED / REOPEN). Không tự ghi vào Jira.
+Goal: read bug → retest on the environment → capture evidence → write the Jira comment in the team template (ACCEPT PASSED / REOPEN). Never write to Jira yourself.
 
-## 1. Đọc ticket
-Đọc bằng `scripts/jira_reader.py` trong project `__PROJECT_NAME__`, theo skill `jira-links-via-mcp`. Không dùng Atlassian MCP vì bị chặn IP; không mở Chrome để đọc Jira.
-1. Đã có `jira/<KEY>.md` mới thì đọc luôn: `cd $HOME/mnt/__PROJECT_NAME__ && cat jira/<KEY>.md`.
-2. Chưa có: cloud session chặn atlassian.net (`Tunnel connection failed: 403`), nên đưa người dùng lệnh chạy trong Terminal Mac rồi chờ "xong":
+## 1. Read the ticket
+Use `scripts/jira_reader.py` in project `__PROJECT_NAME__`, per skill `jira-links-via-mcp`. No Atlassian MCP (IP-blocked); no Chrome for reading Jira.
+1. Fresh `jira/<KEY>.md` exists → read it: `cd $HOME/mnt/__PROJECT_NAME__ && cat jira/<KEY>.md`.
+2. Otherwise: the cloud session blocks atlassian.net (`Tunnel connection failed: 403`), so give the user this Terminal command and wait for "xong":
    ```bash
    cd __PROJECT_DIR__ && unset JIRA_BASE_URL JIRA_EMAIL JIRA_API_TOKEN && python3 scripts/jira_reader.py <KEY> --config ~/Projects/CLAUDE/jira_config.json -o jira
    ```
-   - Cần xem ảnh hoặc video trong bug thì thêm `--download-attachments`, sau đó `device_stage_files` rồi Read.
-   - Config ở `~/Projects/CLAUDE/jira_config.json`. Chỉ kiểm tra độ dài/prefix token (~192, `ATATT`), KHÔNG in token.
-3. Đọc `jira/<KEY>.md`, rồi xoá file đó (xin `device_request_delete_permission` một lần nếu `rm` bị chặn).
+   - Need images/video from the bug → add `--download-attachments`, then `device_stage_files` + Read.
+   - Config: `~/Projects/CLAUDE/jira_config.json`. Only check token length/prefix (~192, `ATATT`); NEVER print it.
+3. Read `jira/<KEY>.md`, then delete it (request `device_request_delete_permission` once if `rm` is blocked).
 
-## 2. Phân tích bug trước khi test
-Rút ra: môi trường (tag trong title, vd `[DEV STAGE]`), màn hình/feature, Steps to Reproduce, Expected (text trong backtick/quote phải khớp chính xác), Actual cũ, và **comments** (thường chứa làm rõ requirement, vd "500 ký tự gồm khoảng trắng", phạm vi FE/BE).
-Lập checklist retest:
-- Case chính đúng steps của ticket.
-- Boundary: giới hạn (N), N+1, quay lại N (lỗi phải biến mất).
-- Biến thể nhập: gõ phím thật vs paste; text có dấu tiếng Việt/khoảng trắng.
-- Input bị cắt/clamp im lặng thay vì hiện message → FAILED.
-- Phần không kiểm được trên UI (BE/API, DB, email) → ghi rõ "not covered", không tính PASSED.
-Nếu chưa rõ người dùng muốn retest hay chỉ viết TC → hỏi bằng AskUserQuestion.
+## 2. Analyze before testing
+Extract: environment (title tag, e.g. `[DEV STAGE]`), screen/feature, Steps to Reproduce, Expected (text in backticks/quotes must match exactly), old Actual, and **comments** (often clarify the requirement, e.g. "500 characters including spaces", FE/BE scope).
+Retest checklist:
+- Main case following the ticket's steps.
+- Boundary: limit (N), N+1, back to N (error must disappear).
+- Input variants: real typing vs paste; Vietnamese diacritics/spaces.
+- Input silently truncated/clamped instead of showing a message → FAILED.
+- Not checkable via UI (BE/API, DB, email) → mark "not covered", never PASSED.
+Unclear whether the user wants a retest or just TCs → ask with AskUserQuestion.
 
-## 3. Retest trong Chrome (Claude in Chrome)
-- Load tool Chrome một lần (tabs_context_mcp, navigate, computer, find, javascript_tool, get_page_text). Tạo tab mới.
-- Mặc định `https://dev.a2zflow.ai/en/overview`; môi trường khác chỉ khi người dùng nêu. Không bao giờ production.
-- Gặp trang Sign In: KHÔNG tự bấm đăng nhập (kể cả khi Chrome autofill). Nhờ người dùng đăng nhập rồi chờ "ok".
+## 3. Retest in Chrome (Claude in Chrome)
+- Load Chrome tools once (tabs_context_mcp, navigate, computer, find, javascript_tool, get_page_text). New tab.
+- Default `https://dev.a2zflow.ai/en/overview`; other environments only if the user says. Never production.
+- Sign In page: do NOT click sign-in yourself (even with Chrome autofill). Ask the user to sign in and wait for "ok".
 - a2zflow builder:
-  - Action node bị disable khi chưa có trigger → thêm Human Input › Web Form trước (tìm "Form"), rồi bấm `+` ở handle để thêm node cần test (vd tìm "Extract" → AI › Extract Structured Data).
-  - Field là CodeMirror: click vào field, kiểm tra `document.activeElement.classList.contains('cm-content')`, rồi `document.execCommand('selectAll'); document.execCommand('insertText', false, text)`. Tạo chuỗi đúng độ dài bằng repeat (vd `'ab c '.repeat(100)` = 500).
-  - Thêm 1 ký tự bằng phím thật (`cmd+End` rồi type) để test sự kiện gõ.
-  - Kiểm tra bằng JS: độ dài nội dung editor và `document.body.innerText.match(/<expected message>/)`.
-- Không Publish, không Run workflow gửi ra ngoài, không đổi setting workspace. Ghi lại mọi node/data đã tạo.
+  - Action nodes are disabled without a trigger → add Human Input › Web Form first (search "Form"), then click `+` on the handle to add the node under test (e.g. search "Extract" → AI › Extract Structured Data).
+  - CodeMirror fields: click the field, check `document.activeElement.classList.contains('cm-content')`, then `document.execCommand('selectAll'); document.execCommand('insertText', false, text)`. Build exact-length strings with repeat (e.g. `'ab c '.repeat(100)` = 500).
+  - Add 1 character with a real key press (`cmd+End` then type) to test typing events.
+  - Verify with JS: editor content length and `document.body.innerText.match(/<expected message>/)`.
+- Don't Publish, don't Run workflows that send externally, don't change workspace settings. Record every node/data created.
 
-### 3a. Field required + giá trị/expression rỗng lúc runtime (vd MART-3171)
-Dùng lại workflow fixture có sẵn trên DEV, KHÔNG tạo mới và KHÔNG xoá:
+### 3a. Required field + empty value/expression at runtime (e.g. MART-3171)
+Reuse the existing DEV fixture workflow; do NOT create new or delete:
 - **QA-MART-3171-retest** — `https://dev.a2zflow.ai/en/workflow/d88503ab-3ed8-456e-b441-9708a8e67e19`
-- Cấu trúc: `Schedule Trigger` → `CSV › Convert CSV to JSON` (CSV Text = `1,2` / `2,` → cột `2` của dòng đầu rỗng) → node cần test (hiện là `AI › Summarize Text`).
-- Prompt/field cần test = variable block `data[0]['2']` (chèn bằng nút `+` của field, không gõ tay `{{ }}` vì sẽ thành text thường) + `""` → evaluate ra chuỗi rỗng.
-- Đổi Action của node AI (Summarize / Chat / Classify / Extract…) hoặc thay node khác vào cuối nếu ticket khác node; giữ nguyên Schedule Trigger + CSV.
-- Chạy: bấm **Run Test** trên toolbar (không cần submit form). Kiểm tra cả Logs › node › OUTPUT và tab **Test › Output** của node đều hiện message expected (vd `Prompt field is required`).
-- Ngoài case runtime, vẫn test thêm trên tab Configure: xoá trống và chỉ nhập khoảng trắng → phải hiện lỗi required (vd `Prompt is required.`) và không vào được tab Test.
-- Sau khi test, trả field về `data[0]['2']""` để lần sau dùng lại được.
+- Structure: `Schedule Trigger` → `CSV › Convert CSV to JSON` (CSV Text = `1,2` / `2,` → column `2` of the first row is empty) → node under test (currently `AI › Summarize Text`).
+- Field under test = variable block `data[0]['2']` (insert via the field's `+` button; typing `{{ }}` by hand becomes plain text) + `""` → evaluates to an empty string.
+- Change the AI node's Action (Summarize / Chat / Classify / Extract…) or swap in another node at the end if the ticket targets a different node; keep Schedule Trigger + CSV.
+- Run: click **Run Test** on the toolbar (no form submit needed). Check both Logs › node › OUTPUT and the node's **Test › Output** tab show the expected message (e.g. `Prompt field is required`).
+- Besides runtime, also test on the Configure tab: clear the field and whitespace-only → required error (e.g. `Prompt is required.`) and the Test tab is unreachable.
+- After testing, restore the field to `data[0]['2']""` for reuse.
 
 ## 4. Evidence
-- Với mỗi case, chụp `computer` action `zoom` vào vùng panel + node (giữ cùng region và scale cho đồng bộ) với `save_to_disk: true`.
-- Mặc định **mỗi case 1 ảnh** — ảnh chụp đúng chỗ Expected của ticket nói tới. Ảnh phụ chỉ thêm khi thật cần và phải nói rõ thuộc case nào; bảng tóm tắt luôn 1 dòng = 1 case.
-- Copy vào `/mnt/user-data/outputs/<KEY>_evidence/` với tên rõ nghĩa: `01_<case>.png`, `02_<case>.png`…; `SendUserFile` rồi `device_commit_files` về `__HOME__/Projects/CLAUDE/jira/<KEY>_evidence/`.
-- Báo người dùng đường dẫn folder và mapping case → file.
+- Per case, `computer` action `zoom` on panel + node (same region and scale across cases) with `save_to_disk: true`.
+- Default **1 image per case** — exactly where the ticket's Expected points. Extra images only when truly needed and labeled by case; the summary table is always 1 row = 1 case.
+- Copy to `/mnt/user-data/outputs/<KEY>_evidence/` with clear names: `01_<case>.png`, `02_<case>.png`…; `SendUserFile` then `device_commit_files` to `__HOME__/Projects/CLAUDE/jira/<KEY>_evidence/`.
+- Tell the user the folder path and case → file mapping.
 
-## 5. Kết luận
-- PASSED: mọi điểm Expected quan sát được trên UI.
-- FAILED (REOPEN): ít nhất một điểm khác (sai text, không hiện lỗi, bị cắt im lặng, lỗi không mất khi về N).
-- BLOCKED: không vào được tính năng (env down, thiếu quyền) — không gọi là FAILED.
+## 5. Verdict
+- PASSED: every Expected point observed on the UI.
+- FAILED (REOPEN): at least one point differs (wrong text, no error, silent truncation, error not cleared at N).
+- BLOCKED: feature unreachable (env down, no permission) — not FAILED.
 
-## 6. Comment Jira (người dùng tự dán)
-Viết bằng tiếng Anh. Quy tắc BẮT BUỘC:
-- Cột **Steps**: mỗi bước có số thứ tự dạng `Step 1:`, `Step 2:`, `Step 3:`… và **mỗi step nằm trên một dòng riêng (xuống dòng thật)**. Step cuối luôn là `Verify that ...` với text expected giữ nguyên trong `backtick`. Không dùng gạch đầu dòng `-`, không để `<br>` hiện dạng chữ.
-- KHÔNG thêm dòng `Env: ...` hay `Note: ...` vào comment. Phần chưa cover chỉ báo cho người dùng trong chat.
-- Dòng cuối cùng của comment luôn là `Thanks,`.
+## 6. Jira comment (user pastes it)
+In English. MANDATORY rules:
+- **Steps** column: numbered `Step 1:`, `Step 2:`, `Step 3:`… with **each step on its own line (real line break)**. Last step is always `Verify that ...` with the expected text kept in `backtick`. No `-` bullets, no literal `<br>`.
+- The comment's last line is always `Thanks,`.
+- Do NOT add `Env: ...` or `Note: ...` lines to the comment. Report not-covered points to the user in chat only.
 
-Vì bảng markdown không chứa được xuống dòng thật, xuất comment thành file HTML `<KEY>_comment.html` trong folder evidence (bảng HTML, các step cách nhau bằng `<br>` nên hiển thị thành xuống dòng thật), ghi bằng `Write` vào `/mnt/user-data/outputs/<KEY>_evidence/` rồi `device_commit_files` về `__HOME__/Projects/CLAUDE/jira/<KEY>_evidence/`. Hướng dẫn người dùng: mở file trong trình duyệt → `Cmd+A`, `Cmd+C` → dán vào ô comment Jira (giữ nguyên bảng và xuống dòng). Trong chat có thể hiển thị bản xem trước dạng text.
+Markdown tables can't hold real line breaks, so export the comment as HTML `<KEY>_comment.html` in the evidence folder (HTML table, steps separated by `<br>` so they render as real line breaks), write it with `Write` to `/mnt/user-data/outputs/<KEY>_evidence/` then `device_commit_files` to `__HOME__/Projects/CLAUDE/jira/<KEY>_evidence/`. Tell the user: open in a browser → `Cmd+A`, `Cmd+C` → paste into the Jira comment box (table and line breaks kept). A text preview may be shown in chat.
 
-Mẫu nội dung:
+Template:
 
 ```
 Hi all,
@@ -78,13 +78,14 @@ ACCEPT PASSED on <DD/MM/YYYY>
 | Case | Steps | Evidence |
 | <case name> | Step 1: <step>
                Step 2: <step>
-               Step 3: Verify that <expected trong `backtick`> | [Screenshot – <case>] |
+               Step 3: Verify that <expected in `backtick`> | [Screenshot – <case>] |
 
 Thanks,
 ```
-- Nếu FAILED: thay status bằng `REOPEN`, thêm cột/dòng Actual cho case fail.
-- Nhắc người dùng: lozenge xanh tạo bằng `/status` trong Jira; kéo ảnh từ folder evidence vào cột Evidence; @mention phải gõ lại trong Jira.
-- Chỉ dùng `addCommentToJiraIssue` / `transitionJiraIssue` khi người dùng yêu cầu rõ và MCP hoạt động.
+- FAILED: replace the status with `REOPEN`, add an Actual column/row for failed cases.
+- Remind the user: green lozenge via `/status` in Jira; drag images from the evidence folder into the Evidence column; @mentions must be retyped in Jira.
+- Use `addCommentToJiraIssue` / `transitionJiraIssue` only when the user explicitly asks and the MCP works.
 
-## 7. Kết thúc
-Tóm tắt ngắn: kết quả từng case (bảng, 1 dòng = 1 case), điểm chưa cover, dữ liệu test đã tạo trên env và hỏi có cần xoá không (trừ workflow fixture ở 3a — luôn giữ).
+## 7. Finish
+Short summary: per-case results (table, 1 row = 1 case), not-covered points, test data created on the env, and ask whether to delete it (except the §3a fixture workflow — always keep).
+Reply to the user in Vietnamese.

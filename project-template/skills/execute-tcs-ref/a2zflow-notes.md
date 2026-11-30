@@ -1,6 +1,6 @@
-# run-test — tham khảo: a2zflow-notes.md
+# run-test — reference: a2zflow-notes.md
 
-Tách từ skill `run-test`. Chỉ mở khi cần.
+Split from skill `run-test`. Open only when needed.
 
 ## 17. a2zflow notes (Human in the Loop, build v0.19.2, 2026-10-07)
 
