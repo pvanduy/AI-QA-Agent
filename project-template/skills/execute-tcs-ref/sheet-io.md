@@ -1,6 +1,6 @@
-# run-test — tham khảo: sheet-io.md
+# run-test — reference: sheet-io.md
 
-Tách từ skill `run-test`. Chỉ mở khi cần.
+Split from skill `run-test`. Open only when needed.
 
 ## 2. Tools in Cowork
 

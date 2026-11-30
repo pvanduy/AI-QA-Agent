@@ -259,7 +259,7 @@ For Human in the Loop runtime TCs, the usual agreement is:
 
 ## 11. What to write
 
-**Actual Result:** what you observed, in 1–3 sentences, in the same language as the test case. No logs or stack traces.
+**Actual Result:** what you observed, in 1–3 sentences, in English. No logs or stack traces.
 
 - PASSED: `Overview page loaded. Heading, search field, workflow list and Create Workflow button are displayed.`
 - FAILED: `Overview page loaded, but the workflow list is not displayed; an empty state is shown instead.`

@@ -1,6 +1,6 @@
 ---
 name: "run-test"
-description: "Dùng khi user gõ /run-test kèm link Google Sheet (và tuỳ chọn MART-xxx, TC_001-TC_020, all, failed) để chạy test case thủ công trên a2zflow và ghi kết quả vào sheet."
+description: "Use when the user types /run-test with a Google Sheet link (optional MART-xxx, TC_001-TC_020, all, failed) to run manual test cases on a2zflow and write results to the sheet."
 ---
 
 # QA Test Execution Agent — a2zflow (Claude Cowork)
@@ -199,7 +199,7 @@ A TC can run only if it has Test Case ID, Scenario, Test Steps, and Expect Resul
 Write BLOCKED without executing when:
 
 - A required field is empty (confirmed in the sheet UI).
-- Any field contains `[CẦN LÀM RÕ]` (the template's "needs clarification" marker), unless the user says to run it anyway.
+- Any field contains `[NEEDS CLARIFICATION]` or the legacy `[CẦN LÀM RÕ]` (the template's clarification marker), unless the user says to run it anyway.
 - A step can't be acted on, or is ambiguous.
 - The expected result can't be checked by observation (e.g. only "works correctly" or "displays properly").
 - It needs an account, role, or permission the current session doesn't have.
@@ -266,7 +266,7 @@ For Human in the Loop runtime TCs, the usual agreement is:
 
 ## 11. What to write
 
-**Actual Result:** what you observed, in 1–3 sentences, in the same language as the test case. No logs or stack traces.
+**Actual Result:** what you observed, in 1–3 sentences, in English. No logs or stack traces.
 
 - PASSED: `Overview page loaded. Heading, search field, workflow list and Create Workflow button are displayed.`
 - FAILED: `Overview page loaded, but the workflow list is not displayed; an empty state is shown instead.`
@@ -306,7 +306,7 @@ Blocked:
 Not executed:
 - <TC ID> – <reason>
 
-Needs TC review: <unclear steps/expected, [CẦN LÀM RÕ], requirement may have changed>
+Needs TC review: <unclear steps/expected, [NEEDS CLARIFICATION], requirement may have changed>
 Sheet write problems: <none / list>
 Test data created: <list>
 Bug reports: <list, from create-bug-report>

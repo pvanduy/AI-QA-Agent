@@ -1,6 +1,6 @@
-# Template — brief chạy TC cho agy (bước 2)
+# Template — agy TC run brief (step 2)
 
-## Prompt gửi `ask-antigravity` (cd = thư mục project, timeout ≥ 1800000)
+## Prompt for `ask-antigravity` (cd = project folder, timeout ≥ 1800000)
 ```text
 TOOL RESTRICTION: Do NOT use run_command (shell is not permitted). Use only read_file, write_file, and call_mcp_tool with ServerName "chrome" (navigate_page, new_page, select_page, click, type_text, fill, press_key, wait_for, take_screenshot...).
 

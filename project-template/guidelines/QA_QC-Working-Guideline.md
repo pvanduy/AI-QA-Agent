@@ -1,153 +1,93 @@
 ## **QA/QC Working Guideline**
 
-Mục tiêu: chuẩn hóa cách làm QA/QC để team mở rộng vẫn giữ chất lượng, tốc độ và tính minh bạch.
+Goal: standardize QA/QC work so the team keeps quality, speed and transparency as it grows.
 
-- Test Case Definition
+### Test Case Definition
 
-Danh sách test case chi tiết được quản lý tập trung tại link sau:  [2. Test Case](https://drive.google.com/drive/folders/1MPTdjSpXhmf9HQdA0hlcUEt6XYnMOQum)
+Detailed test cases are managed centrally here: [2. Test Case](https://drive.google.com/drive/folders/1MPTdjSpXhmf9HQdA0hlcUEt6XYnMOQum)
 
-- Tiêu chuẩn viết test case
+**Test case writing standards**
+- Clear and repeatable by someone else with the same result.
+- One main objective per test case.
+- Measurable steps; avoid vague words like "check correct".
+- Specific expectations (UI, API code, DB, logs if relevant).
+- Clearly identified test data (user ID, role, input data).
 
-- Mỗi test case phải rõ ràng, có thể chạy lại bởi người khác và cho cùng kết quả.
+**Naming convention**
+- Format: TC_<Node/Feature>_<Scenario>_<Expected>_ID
+- Example: TC_AUTH_LOGIN_ValidCredential_LoginSuccess_01
 
-- Mỗi test case chỉ kiểm tra 1 mục tiêu chính.
-
-- Bước thực hiện phải đo được, tránh từ mơ hồ như “kiểm tra đúng”.
-
-- Kỳ vọng phải cụ thể (UI, API code, DB, log nếu liên quan).
-
-- Test data phải định danh rõ (ID user, role, dữ liệu đầu vào).
-
-- Naming convention
-
-- Định dạng: TC_<Node/Feature>_<Scenario>*<**Expected**>*_ID
-
-- Ví dụ: TC_AUTH_LOGIN_ValidCredential_LoginSuccess_01
-
-- Required sections trong test case
-
-- Test Case ID
-
-- Scenario
-
-- Pre-condition (Optional)
-
-- Test Data (Optional)
-
-- Steps
-
-- Actual Result
-
-- Expected Result
-
-- Severity 
-
-- Type (Positive/Negative/Edge)
-
-- Automation Candidate (Yes/No + lý do)
-
-- Owner
+**Required sections**
+Test Case ID · Scenario · Pre-condition (optional) · Test Data (optional) · Steps · Actual Result · Expected Result · Severity · Type (Positive/Negative/Edge) · Automation Candidate (Yes/No + reason) · Owner
 
 | Test Case ID | Scenario | Pre-condition | Test Data | Steps | Actual Result | Expect Result | Severity | Type | Status | Automation Candidate | Owner |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
 **Example template**: [Template test case](https://docs.google.com/spreadsheets/d/1BkqARgRfd12jp3lCIFrE_hxptI0eVzawnEENhnb--iM/edit?gid=0#gid=0)
 
-- Coverage rule (Positive/Negative/Edge)
+**Coverage rule (Positive/Negative/Edge)**
+- 100% of Acceptance Criteria (AC) have test cases.
+- Each AC: at least 1 Positive + 1 Negative.
+- Edge cases required for boundary, null/empty, max length, timeout, concurrency, permission.
+- Flows need happy path + failure path + recovery path.
 
-- 100% Acceptance Criteria (AC) phải có test case.
+**Severity**
 
-- Mỗi AC tối thiểu 1 Positive + 1 Negative.
-
-- Edge case bắt buộc cho boundary, null/empty, max length, timeout, concurrency, permission.
-
-- Với luồng, phải có đầy đủ happy path + failure path + recovery path.
-
-- Severity
-
-| Định nghĩa | Ví dụ |
+| Definition | Example |
 | --- | --- |
-| Blocker/Critical | Không thể checkout/navigate/crash |
-| Major | Sai nghiệp vụ chính |
-| Minor | Sai UI không chặn flow |
-| Trivial | Lỗi chính tả |
+| Blocker/Critical | Can't checkout/navigate/crash |
+| Major | Main business logic wrong |
+| Minor | UI wrong but flow not blocked |
+| Trivial | Typo |
 
-- Cross Review Process
+### Cross Review Process
 
-- Checklist review test case
+**Test case review checklist**
+- Linked to the correct requirement/Jira.
+- Steps and Expected clear and re-runnable.
+- Positive/Negative/Edge all present.
+- Reasonable severity.
+- Test data clear and preparable.
+- Automation candidate marked.
 
-- Có link đúng với requirement/Jira.
+**Automation script review checklist**
+- Clear test name reflecting the business flow.
+- Strong asserts, not just "Element Exists".
+- No hard-coded sensitive data.
+- Sensible retry/wait, no flakiness.
+- Independent script, runs on CI.
+- Logging/screenshot on failure.
+- Test data cleanup.
 
-- Steps và Expected rõ ràng, tái chạy được.
+### Automation Coverage Commitment
 
-- Có đủ Positive/Negative/Edge.
+**Targets**
+- Each sprint: automate at least 20–30% of new test cases for stable features.
+- Each release: automate at least 60% of the regression suite's happy paths.
 
-- Severity hợp lý.
+**Automation candidate criteria**
+- Run repeatedly with success.
+- Stable, few UI/business rule changes.
+- High business risk if broken.
+- Time-consuming manually.
+- Data can be created/cleaned automatically.
 
-- Test data rõ và có thể chuẩn bị.
+**Setup & environment for automation tests**: [Git Setup & Clone Repository](https://docs.google.com/document/d/1_kGOqMOi_6vlK7__oZiqj9-raCB7PSMr8-OSVRecJh0/edit?tab=t.0#heading=h.jo0x2ufou2df)
 
-- Có đánh dấu Automation candidate.
+### Bug Reporting and Jira Structure
 
-- Checklist review automation script
+Title: `[Environment][Feature/Function][Short Issue Summary]`
 
-- Test name rõ, phản ánh business flow.
+**E.g.:** Title: [STAG][Login] Password field accepts invalid characters.
 
-- Có Assert đủ mạnh, không chỉ check “Element Exists”.
-
-- Không Hard-code dữ liệu nhạy cảm.
-
-- Có Retry/Wait hợp lý, tránh Flaky.
-
-- Script độc lập, chạy được trên CI.
-
-- Có Logging/Screenshot khi Fail.
-
-- Có Cleanup data sau test.
-
-- Automation Coverage Commitment
-
-- Mục tiêu coverage
-
-- Mỗi sprint: tự động hóa tối thiểu 20-30% test case mới thuộc các tính năng đã ổn định. 
-
-- Mỗi release: tự động hóa tối thiểu 60% regression suite cho các happy path.
-
-- Tiêu chí chọn automation candidate
-
-- Chạy lặp lại nhiều lần thành công.
-
-- Ổn định, ít thay đổi UI/business rule.
-
-- Rủi ro business cao nếu lỗi.
-
-- Tốn thời gian nếu test tay.
-
-- Dữ liệu có thể tạo/dọn tự động.
-
-- Setup & environment for automation test
-
-**Docs**: [Git Setup & Clone Repository](https://docs.google.com/document/d/1_kGOqMOi_6vlK7__oZiqj9-raCB7PSMr8-OSVRecJh0/edit?tab=t.0#heading=h.jo0x2ufou2df)
-
-- Bug Reporting and Jira Structure Guidelines
-
-[Environment][Feature/Function][Short Issue Summary]
-
-**E.g:** Title: [STAG][Login] Password field accepts invalid characters.
-
-**Description: **Password input field allows users to enter invalid characters without validation or restriction.
+**Description:** Password input field allows users to enter invalid characters without validation or restriction.
 
 - Steps to reproduce
-
-- Actual result:
-
-- Evidence: attachments, screenshots or videos.
-
-- Expected result:
-
-- Sprint/ Parent/ Epic
-
+- Actual result
+- Evidence: attachments, screenshots or videos
+- Expected result
+- Sprint / Parent / Epic
 - Assign to the developer & report by @QA
+- Note (nice to have, for explanation)
 
-- Note ( nice to have for explain)
-
-=> Must add data / payload so the dev can reproduce easier.
+=> Always add data / payload so the dev can reproduce easily.

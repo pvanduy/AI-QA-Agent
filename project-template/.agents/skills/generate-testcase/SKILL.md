@@ -1,20 +1,20 @@
 ---
 name: generate-testcase
-description: Dùng khi người dùng yêu cầu generate/tạo test case (hoặc lệnh /generate-testcase) từ Jira ticket (MART-xxx), link Jira/Confluence, hoặc requirement dán vào.
+description: Use when the user asks to generate test cases (or /generate-testcase) from a Jira ticket (MART-xxx), a Jira/Confluence link, or a pasted requirement.
 ---
 
-# Generate Testcases Skill
+# Generate test cases
 
-Tạo test case tự động từ yêu cầu, lưu ra CSV và tạo Google Sheet trong Drive folder `QA Testcases`.
+Generate test cases from a requirement, save to CSV and create a Google Sheet in Drive folder `QA Testcases`. All test case content in English; reply to the user in Vietnamese.
 
-## Quy trình thực hiện:
-1. **Lấy Requirement**:
-   - Nếu đưa ticket key (vd: `MART-xxx`): Đọc ticket bằng `scripts/jira_reader.py` (theo skill `jira-links-via-mcp`).
-   - Nếu dán requirement trực tiếp: Sử dụng nội dung đó.
-2. **Sinh Testcases**:
-   - Áp dụng cấu trúc prompt tại [testcase-generation-prompt.txt](file://__PROJECT_DIR__/guidelines/testcase-generation-prompt.txt).
-   - Xuất dữ liệu ra file: `tickets/<KEY>/testcases_<YYYY-MM-DD>.csv`.
-3. **Kiểm tra tính hợp lệ**:
-   - Chạy script kiểm tra: `python3 scripts/validate_testcases_csv.py tickets/<KEY>/testcases_<YYYY-MM-DD>.csv`.
-4. **Tạo Google Sheet**:
-   - Đưa file lên Google Sheet trong thư mục Drive `QA Testcases` và lưu link tại `tickets/<KEY>/sheet-link.md`.
+## Steps
+1. **Requirement**:
+   - Ticket key (e.g. `MART-xxx`): read with `scripts/jira_reader.py` (per skill `jira-links-via-mcp`).
+   - Pasted requirement: use as is.
+2. **Generate**:
+   - Follow the prompt in [testcase-generation-prompt.txt](file://__PROJECT_DIR__/guidelines/testcase-generation-prompt.txt).
+   - Write `tickets/<KEY>/testcases_<YYYY-MM-DD>.csv`.
+3. **Validate**:
+   - `python3 scripts/validate_testcases_csv.py tickets/<KEY>/testcases_<YYYY-MM-DD>.csv`.
+4. **Google Sheet**:
+   - Upload to a Google Sheet in Drive folder `QA Testcases` and save the link in `tickets/<KEY>/sheet-link.md`.

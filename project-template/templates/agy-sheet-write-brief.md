@@ -1,4 +1,4 @@
-# Template — brief ghi sheet cho agy (bước 5, option A)
+# Template — agy sheet-write brief (step 5, option A)
 
 ```text
 You are writing test results into a Google Sheet. Do not change anything else.

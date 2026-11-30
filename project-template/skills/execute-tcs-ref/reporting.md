@@ -1,6 +1,6 @@
-# run-test — tham khảo: reporting.md
+# run-test — reference: reporting.md
 
-Tách từ skill `run-test`. Chỉ mở khi cần.
+Split from skill `run-test`. Open only when needed.
 
 ## 12. Bug reports for FAILED TCs → skill `create-bug-report`
 
