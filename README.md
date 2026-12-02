@@ -1,13 +1,13 @@
-# AI-QA-Agent — bộ skill QA cho Claude & Antigravity
+# AI-QA-Agent — bộ skill QA cho Claude
 
-Bộ skill + script để Claude (Cowork / Claude Code) — và Antigravity (`agy`) — làm QA trên **a2zflow**, Jira `ossworks.atlassian.net`, project **MART**: sinh test case, chạy test case từ Google Sheet, viết bug, retest bug, tạo ticket, khởi động sprint.
+Bộ skill + script để Claude (Cowork / Claude Code) làm QA trên **a2zflow**, Jira `ossworks.atlassian.net`, project **MART**: sinh test case, chạy test case từ Google Sheet, viết bug, retest bug, tạo ticket, khởi động sprint.
 
 ## Lệnh nhanh
 
 | Lệnh | Skill | Làm gì |
 |---|---|---|
 | `/generate-testcase <MART-xxx \| link \| requirement> [--openai]` | `generate-testcase` | Sinh test case → CSV 14 cột đã validate → Google Sheet (folder `QA Testcases`). `--openai`: để OpenAI viết |
-| `/run-test <sheet URL> [MART-xxx] [TC_001-TC_020 \| all \| failed]` | `run-test` | Chạy TC trên a2zflow (Chrome, hoặc giao cho agy), ghi kết quả về sheet |
+| `/run-test <sheet URL> [MART-xxx] [TC_001-TC_020 \| all \| failed]` | `run-test` | Chạy TC trên a2zflow (Chrome), ghi kết quả về sheet |
 | `/create-bug-report [TC_ID…]` | `create-bug-report` | Viết bug theo mẫu team cho TC FAILED, tạo Jira sau khi duyệt |
 | `/validate-bug MART-3190 [MART-3191…]` | `verify-bug-jira` | Retest bug, chụp evidence, soạn comment Jira (ACCEPT PASSED / REOPEN) |
 | `/create-ticket qc MART-… \| epic N \| bug … \| task …` | `create-ticket` | Tạo task QC / 2 Epic sprint / bug / task — luôn qua bảng review |
@@ -21,15 +21,14 @@ Nguyên tắc chung: mọi thao tác ghi Jira / xoá file đều **lập kế ho
 ## Cấu trúc repo
 
 ```
-skills/                   NGUỒN DUY NHẤT của 8 skill (Claude + Antigravity)
-  run-test/references/    tài liệu run-test chỉ mở khi cần (sheet I/O, báo cáo, ghi chú a2zflow, giao cho agy)
+skills/                   NGUỒN DUY NHẤT của 8 skill
+  run-test/references/    tài liệu run-test chỉ mở khi cần (sheet I/O, báo cáo, ghi chú a2zflow)
 project-template/         khung thư mục project QA (folder add vào Cowork)
   CLAUDE.md               quy tắc chung: lệnh, cách chạy script, quy tắc Jira, quy ước
-  GEMINI.md               phần riêng cho agy (trỏ về CLAUDE.md)
   guidelines/             chuẩn QA + prompt sinh test case
   scripts/                jira_reader.py, jira_ops.py, validate_testcases_csv.py,
                           gen_testcases_openai.py, sprint_cleanup.py (chỉ stdlib, không cần pip)
-  templates/ setup/       brief/schema cho agy, mẫu run log; hướng dẫn cài agy
+  templates/              mẫu run log, sheet-writeback
 install.sh                cài / cập nhật cho từng người
 tools/
   check.py                kiểm tra repo (link skill, placeholder, token lộ…) — chạy trước khi commit
@@ -38,7 +37,7 @@ tools/
 tests/                    test cho script + installer (python3 -m unittest discover -s tests)
 ```
 
-`install.sh` sinh ra từ `skills/`: `dist/*.zip` (upload vào Claude), `<project>/.agents/skills/` (cho agy) và tuỳ chọn `~/.claude/skills/` (Claude Code). Không sửa skill trong project — sửa ở `skills/` của repo.
+`install.sh` sinh ra từ `skills/`: `dist/*.zip` (upload vào Claude) và tuỳ chọn `~/.claude/skills/` (Claude Code). Không sửa skill trong project — sửa ở `skills/` của repo.
 
 Skill và tài liệu cho AI viết bằng **tiếng Anh** để tiết kiệm token; Claude vẫn trả lời bằng tiếng Việt, còn test case / bug / comment Jira bằng tiếng Anh. File dùng placeholder (`__PROJECT_DIR__`, `__QC_NAME__`…) — `install.sh` điền cho từng người. **Không commit token, `.env`, `tickets/`, `jira-out/`.**
 
@@ -47,7 +46,7 @@ Skill và tài liệu cho AI viết bằng **tiếng Anh** để tiết kiệm t
 - macOS, **Claude Desktop** (gói có Cowork), `python3` (thiếu thì `xcode-select --install`), `git`.
 - Tài khoản Jira `ossworks.atlassian.net` có quyền tạo issue trong MART.
 - Chrome + extension Claude in Chrome (cho `run-test`, `validate-bug`).
-- Tuỳ chọn: Antigravity CLI (`agy`) — `project-template/setup/antigravity-setup.md`; OpenAI API key (cho `--openai`).
+- Tuỳ chọn: OpenAI API key (cho `--openai`).
 
 ## 2. Cài lần đầu
 
@@ -91,19 +90,19 @@ bash install.sh --update -y
 ```
 
 - `scripts/` và `.agents/skills/` luôn lấy bản mới. File khác trong project được ghi đè, bản cũ lưu `*.bak`.
-- `CLAUDE.md` / `GEMINI.md` không bị ghi đè: bản mới ở `CLAUDE.md.new` để bạn tự gộp.
+- `CLAUDE.md` không bị ghi đè: bản mới ở `CLAUDE.md.new` để bạn tự gộp.
 - File/skill đã bỏ được chuyển vào `<project>/.obsolete/<thời gian>/` (không xoá hẳn).
 - Skill Claude: upload lại các file `dist/` có thay đổi (xoá bản cũ trùng tên trước). Cuối script in danh sách **skill cũ cần xoá** trong Settings.
 
 ### Lên v2 (từ bản có 10 skill)
 
-Gộp còn 8 skill. Trong Claude → Settings → Skills, **xoá**: `validate-bug`, `jira-links-via-mcp`, `jira-via-antigravity`, `sprint-epics-via-antigravity` (và `execute-tcs-agent`, `create-bug-ticket` nếu từng upload), rồi upload toàn bộ `dist/`.
+Gộp còn 8 skill. Trong Claude → Settings → Skills, **xoá**: `validate-bug`, `jira-links-via-mcp` (và `execute-tcs-agent`, `create-bug-ticket` nếu từng upload), rồi upload toàn bộ `dist/`.
 
 | Bản cũ | v2 |
 |---|---|
 | `jira-links-via-mcp` | `read-jira` |
 | `validate-bug` + `verify-bug-jira` | `verify-bug-jira` (vẫn gõ `/validate-bug`) |
-| `jira-via-antigravity`, `sprint-epics-via-antigravity` (agy + twg-jira) | `create-ticket` + `start-new-sprint` qua `jira_ops.py` |
+| (removed) | `create-ticket` + `start-new-sprint` qua `jira_ops.py` |
 | `create-bug-report` + `create-bug-ticket` | `create-bug-report` |
 | `run-test` + `execute-tcs-agent` + `project/skills/*.md` | `run-test` (+ `references/`) |
 

@@ -1,4 +1,4 @@
-# CLAUDE.md — QA project rules (Claude + Antigravity)
+# CLAUDE.md — QA project rules
 
 QA for **a2zflow** — Jira `ossworks.atlassian.net`, project **MART**, board "Workflow Automation" (id 2929).
 Instructions are in English to save tokens. **Reply to the user in Vietnamese.** Work output (test cases, bug reports, Jira comments) is in English.
@@ -22,7 +22,7 @@ Typical flow: `/generate-testcase MART-xxx` → sheet link → `/run-test <link>
 
 All scripts are stdlib Python in `scripts/`, run from the project root:
 - **Claude Cowork:** `device_bash`: `cd $HOME/mnt/__PROJECT_NAME__ && python3 scripts/<script> ...`
-- **Claude Code / Antigravity:** project folder `__PROJECT_DIR__` directly.
+- **Claude Code:** project folder `__PROJECT_DIR__` directly.
 - **Terminal fallback:** `403 from proxy`, tunnel error, or the sandbox can't reach `atlassian.net` / `api.openai.com` → give the user `cd __PROJECT_DIR__ && python3 scripts/<script> ...`, wait for "xong", then read the output file (`jira/<KEY>.md`, `jira-out/latest.md`, …).
 - Credentials live in `~/Projects/CLAUDE/jira_config.json` (and `openai_config.json`); scripts find them automatically. Never print, paste or ask for tokens.
 - Script output is Vietnamese: `Sẽ tạo` = will create · `Đã có` = exists · `LỖI` = error · `C.BÁO` = warning · `KẾT QUẢ` = result.

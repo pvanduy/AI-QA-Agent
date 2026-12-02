@@ -1,12 +1,12 @@
 # Run log — <KEY> / <tab or feature> — <scope>
 Env: https://dev.a2zflow.ai (DEV) · Build: <vX.Y.Z> · Run: <YYYY-MM-DD> ICT · Account: <name>
-Executor: agy (<model>) + Claude review · Sheet write: option <A/B>
+Executor: Claude · Sheet write: Claude
 Run folder: tickets/<KEY>/runs/<YYYY-MM-DD>_<scope>/
 
 | TC | Status | Executor | Verified | Actual (short) | Evidence |
 |---|---|---|---|---|---|
-| TC_001 | PASSED | agy | auto | ... | evidence/TC_001_1.png |
-| TC_002 | FAILED | agy | evidence | ... | evidence/TC_002_2.png |
+| TC_001 | PASSED | Claude | auto | ... | evidence/TC_001_1.png |
+| TC_002 | FAILED | Claude | evidence | ... | evidence/TC_002_2.png |
 
 Verified: auto = clean PASSED, no image opened · evidence = Claude viewed image · chrome = Claude reproduced · spot = spot-check.
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Cập nhật repo qa-agents-team từ project QA đang dùng (dành cho người maintain).
 
-- Copy các file dùng chung của project (CLAUDE.md, GEMINI.md, guidelines/, scripts/,
-  templates/, 00-index/, setup/antigravity-setup.md) vào project-template/.
+- Copy các file dùng chung của project (CLAUDE.md, guidelines/, scripts/,
+  templates/, 00-index/) vào project-template/.
 - KHÔNG copy .agents/skills/: skill chỉ sửa ở skills/ của repo (install.sh sinh ra .agents/skills).
 - Thay thông tin cá nhân bằng placeholder (__PROJECT_DIR__, __PROJECT_NAME__,
   __HOME__, __QC_NAME__) trong project-template/ và skills/ — install.sh sẽ điền lại
@@ -16,8 +16,8 @@ Sửa skill: sửa trực tiếp skills/<tên>/ trong repo, chạy python3 tools
 import argparse, os, re, shutil, sys
 from pathlib import Path
 
-INCLUDE = ["CLAUDE.md", "GEMINI.md", "00-index", "guidelines", "scripts",
-           "templates", "setup/antigravity-setup.md"]
+INCLUDE = ["CLAUDE.md", "00-index", "guidelines", "scripts",
+           "templates"]
 SKIP_NAMES = {".DS_Store", "__pycache__", "jira_config.json", "openai_config.json", "*.bak", "*.new"}
 TEXT_EXT = {".md", ".py", ".txt", ".json", ".csv", ".sh", ".yml", ".yaml", ""}
 

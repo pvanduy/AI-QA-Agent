@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 jira_ops.py — Thao tác Jira cho QA (project MART) qua REST API. Chỉ dùng stdlib, không cần pip.
-Thay cho Antigravity (agy + twg-jira).
+Jira operations via REST API.
 
 Credentials (lấy cái đầu tiên tìm thấy):
   --config <file>  |  jira_config.json ở thư mục hiện tại, cạnh script, ~/Projects/CLAUDE/, ~/
