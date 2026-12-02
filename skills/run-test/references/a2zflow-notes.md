@@ -1,6 +1,6 @@
-# run-test — reference: a2zflow-notes.md
+# run-test reference — a2zflow-notes.md
 
-Split from skill `run-test`. Open only when needed.
+Loaded on demand by skill `run-test`. Section numbers match its SKILL.md.
 
 ## 17. a2zflow notes (Human in the Loop, build v0.19.2, 2026-10-07)
 

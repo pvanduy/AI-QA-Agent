@@ -4,9 +4,9 @@ jira_reader.py - Read Jira Cloud tickets via REST API (stdlib only, no pip insta
 
 Credentials (first match wins):
   1. --config <file.json>
-  2. Env vars: JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN
-  3. jira_config.json in current dir, next to this script, or ~/.jira_config.json
+  2. jira_config.json in current dir, next to this script, ~/Projects/CLAUDE/, or ~/.jira_config.json
      {"base_url": "https://ossworks.atlassian.net", "email": "you@x.io", "api_token": "..."}
+  3. Env vars (fallback only, when no config file has a token): JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN
 
 Create API token: https://id.atlassian.com/manage-profile/security/api-tokens
 
@@ -32,25 +32,35 @@ ISSUE_FIELDS = "*all"  # includes custom fields such as Acceptance Criteria
 
 
 # ---------------------------------------------------------------- config / http
+TEAM_CONFIG = os.path.expanduser("~/Projects/CLAUDE/jira_config.json")
+
+
 def load_config(path=None):
+    """--config > jira_config.json (cwd, script dir, ~/Projects/CLAUDE, ~) > env JIRA_*.
+
+    Config files win over env vars so leftover JIRA_* variables in a Terminal can't cause 401s.
+    """
     cfg = {}
     candidates = [path] if path else [
         os.path.join(os.getcwd(), "jira_config.json"),
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "jira_config.json"),
+        TEAM_CONFIG,
         os.path.expanduser("~/.jira_config.json"),
     ]
-    if not path and all(os.environ.get(k) for k in ("JIRA_BASE_URL", "JIRA_EMAIL", "JIRA_API_TOKEN")):
-        return {"base_url": os.environ["JIRA_BASE_URL"], "email": os.environ["JIRA_EMAIL"],
-                "api_token": os.environ["JIRA_API_TOKEN"]}
     for c in candidates:
         if c and os.path.isfile(c):
             with open(c, encoding="utf-8") as f:
                 cfg = json.load(f)
-            break
+            if all(cfg.get(k) for k in ("base_url", "email", "api_token")):
+                break
+    if not path and not all(cfg.get(k) for k in ("email", "api_token")) and \
+            all(os.environ.get(k) for k in ("JIRA_BASE_URL", "JIRA_EMAIL", "JIRA_API_TOKEN")):
+        cfg = {"base_url": os.environ["JIRA_BASE_URL"], "email": os.environ["JIRA_EMAIL"],
+               "api_token": os.environ["JIRA_API_TOKEN"]}
     missing = [k for k in ("base_url", "email", "api_token") if not cfg.get(k)]
     if missing:
-        sys.exit(f"ERROR: missing Jira credentials {missing}. Set env vars JIRA_BASE_URL/JIRA_EMAIL/"
-                 f"JIRA_API_TOKEN or create jira_config.json (see script header).")
+        sys.exit(f"ERROR: missing Jira credentials {missing}. Fill in {TEAM_CONFIG} "
+                 f"(see script header).")
     cfg["base_url"] = cfg["base_url"].rstrip("/")
     return cfg
 

@@ -1,111 +1,78 @@
 ---
 name: "create-bug-report"
-description: "Use after run-test finishes with FAILED TCs, or when the user types /create-bug-report, to write bug reports in the team template (title [ENV][Feature], Steps to Reproduce, Expected, Actual, screenshot)."
+description: "Use after /run-test finishes with FAILED TCs, when the user types /create-bug-report or /create-ticket bug, or says \"log bug\" / \"tạo bug\": draft bugs in the team template ([ENV][Feature] title, Steps to Reproduce, Expected, Actual, screenshot), review, create in Jira MART via jira_ops.py only after approval."
 ---
 
-# Create bug report — a2zflow
+# Create bug report (a2zflow → Jira MART)
 
-Write a bug report for each **FAILED** TC using the template below, with a screenshot. Create Jira issues only after explicit user approval.
+Draft each bug in the team template, get approval, then create it with `scripts/jira_ops.py` (per **Running scripts** and **Jira rules** in `CLAUDE.md` / `GEMINI.md`).
 
-## 1. When to run
+## 1. Sources
 
-- **Automatically after `/run-test`**: run-test finished with ≥1 `FAILED` TC → run this skill for those TCs. `BLOCKED` TCs get no bug (environment/precondition issue, not a product defect).
-- **Direct call**: `/create-bug-report [TC_ID...]` → use the latest run log (`tickets/<KEY>/runs/*/run-log.md`, `tickets/<KEY>/run-log_*.md`, or results in chat). No run log → ask the user to describe the defect.
-- No FAILED TC → say "No bugs to create" and stop.
+- **After `/run-test`** with ≥1 FAILED TC → one bug per FAILED TC. BLOCKED never gets a bug (environment, not product).
+- **`/create-bug-report [TC_ID...]`** → latest run: `tickets/<KEY>/runs/*/run-log.md` / `bug-drafts.md` / `evidence/`, or results in chat.
+- **`/create-ticket bug <description>`** / "log bug" → the user's description; related ticket via skill `read-jira`.
+- No FAILED TC → "No bugs to create", stop. Missing steps/actual/expected → ask; never invent (unattended → `[NEEDS CLARIFICATION]` in the gap).
 
-## 2. Template (keep the structure exactly, English)
-
-**Title**
-
-```text
-[<ENV>][<Feature>] <Short issue summary>
-```
-
-- `<ENV>`: `DEV STAGE` for `dev.a2zflow.ai`; other environments use the tag the user gave for that run (e.g. `STAG`). Don't guess — ask if unclear.
-- `<Feature>`: node/screen/feature name (e.g. `Gmail`, `Human in the Loop`, `Overview`), from the sheet tab, Scenario or MART ticket.
-- Short summary describing the wrong behavior (e.g. `Incorrect error message when revoking account`), not all caps, no trailing period.
-
-**Body**
+## 2. Template (English, keep the structure exactly)
 
 ```text
+Title: [<ENV>][<Feature>] <Short issue summary>
+
 <1–2 sentences: context + user action + what the system does wrong>
 
 Steps to Reproduce:
-
 1. <step>
 2. <step>
-3. <step>
-
 
 Expected Result: <correct result>
-
 Actual Result: <observed result>
 <screenshot>
 ```
 
-Reference example:
+- `<ENV>`: `DEV STAGE` for `dev.a2zflow.ai`; otherwise the tag the user gave for that run (`STAG`…). Unclear → ask.
+- `<Feature>`: node/screen (e.g. `Gmail`, `Human in the Loop`) from the sheet tab, Scenario or ticket. Summary: the wrong behavior, sentence case, no trailing period.
 
+Example:
 ```text
 Title: [DEV STAGE][Gmail] Incorrect error message when revoking account
-
-When a user revokes access to their connected Gmail account and attempts to test the Gmail node, the system displays a generic "Invalid credentials" error message in the Output tab
-
+When a user revokes access to their connected Gmail account and tests the Gmail node, the Output tab shows a generic "Invalid credentials" error.
 Steps to Reproduce:
-
-1. Add a Gmail node to the workflow and successfully connect a Gmail account.
-2. Revoke the application's access to the connected account (e.g., via Google Account security settings).
+1. Add a Gmail node to the workflow and connect a Gmail account.
+2. Revoke the application's access in Google Account security settings.
 3. Return to the workflow and click Test on the Gmail node.
-4. Navigate to the Output tab to view the error details.
-
-
+4. Open the Output tab.
 Expected Result: The error message should be: Authentication failed. Please reconnect your Gmail account.
-
 Actual Result: The system displays a misleading Invalid credentials error message
 <image screen shot>
 ```
 
-## 3. Content from the TC
-
-| Part | Source | Rule |
+| Part | From | Rule |
 |---|---|---|
-| Description | Scenario + Actual Result | "When a user …, the system …". Don't speculate on the cause. |
-| Steps to Reproduce | Pre-condition + Test Steps + Test Data | Numbered action sentences, each ending with a period. Pre-condition becomes the first step. Use the **exact data used** (workflow name `QA-AUTO-…`, input values) so devs can reproduce. Last step is where the defect shows. |
-| Expected Result | Sheet's Expect Result | Quoted text kept word for word. Never adjust to actual behavior. |
-| Actual Result | Actual Result written to the sheet / observed | Exact error text shown. No logs, no stack traces. |
-| Screenshot | Taken when the TC FAILED | See §4. |
+| Description | Scenario + Actual Result | "When a user …, the system …". No speculation on cause. |
+| Steps | Pre-condition + Test Steps + Test Data | Pre-condition = step 1. Use the **exact data used** (workflow `QA-AUTO-…`, inputs) — the guideline requires reproducible data. Last step = where the defect shows. |
+| Expected | Sheet's Expect Result | Word for word, quoted text kept. Never adjusted to actual behavior. |
+| Actual | Actual Result / observed | Exact on-screen text. No logs or stack traces. |
 
-Never invent steps, data or results. Missing info → ask (unattended → write `[NEEDS CLARIFICATION]` in the gap and mention it in the summary).
+## 3. Screenshot
 
-## 4. Screenshot
+One image per bug showing what Actual Result describes (taken during run-test; else reproduce and capture with Chrome `computer` → `zoom`, `save_to_disk: true`; can't reproduce → say no screenshot). Never show passwords, tokens or unrelated emails.
+Save as `tickets/<KEY>/bugs/<TC_ID>.png` in the project (Cowork: `/mnt/user-data/outputs/…` → `SendUserFile` → `device_commit_files`). No MART key → sheet tab name as `<KEY>`.
 
-- During run-test, when a TC FAILS, immediately capture the defect with Claude in Chrome `computer` action `zoom` on the area (panel/node/Output tab) with `save_to_disk: true`. **1 image per bug** showing what Actual Result describes; extra images only if truly needed.
-- Not captured during the run → reproduce the steps and capture. Can't reproduce → state in the bug that no screenshot is available.
-- Never expose passwords, tokens or unrelated personal emails in images.
-- Save: `/mnt/user-data/outputs/<KEY>_bugs/<TC_ID>.png` → `SendUserFile` → `device_commit_files` to `__PROJECT_DIR__/tickets/<KEY>/bugs/<TC_ID>.png`. No MART key → use the sheet tab name for `<KEY>`.
+## 4. Drafts and review
 
-## 5. Output files
+- One file per bug: `tickets/<KEY>/bugs/<TC_ID>_bug.md` (title line 1) and `<TC_ID>_bug.body.txt` (body only, for Jira).
+- Several bugs → same-root-cause TCs may be merged into one bug (list TC IDs) — ask first.
+- Review table in chat: `# | TC ID | Title | Severity→Priority | Screenshot | File`, plus each bug's full text.
 
-- One file per bug: `tickets/<KEY>/bugs/<TC_ID>_bug.md` (title on line 1, body per template, screenshot line = image file name `<TC_ID>.png`), written on the user's Mac via `device_bash`.
-- Send a review table in chat:
+## 5. Create in Jira (only after approval)
 
-| # | TC ID | Title | Severity | Screenshot | File |
-|---|---|---|---|---|---|
+1. Fields: **Parent** = Epic `General Bug Sprint <N>` of the current sprint (`search 'project = MART AND issuetype = Epic AND summary ~ "\"General Bug Sprint\""'`); **Sprint** = current (`sprints`); **Priority** from severity (Critical→Highest, High, Medium, Low; none → ask); **Assignee** = developer the user names, else none; **QC** = me. Confirm with the user.
+2. Plan: `python3 scripts/jira_ops.py create --type Bug --summary "<title>" --description-file tickets/<KEY>/bugs/<TC_ID>_bug.body.txt --parent <EPIC> --sprint <ID> --priority <P> --assignee <accountId|none> --qc me`
+3. Review table from the plan → explicit approval → `apply <plan>` (skill `create-ticket` flow, steps 2–5).
+4. `jira_ops.py` can't attach files: remind the user to drag `tickets/<KEY>/bugs/<TC_ID>.png` into the issue at `<screenshot>`.
+5. Bug from a TC → append `Bug: <KEY>` to the TC's Note (run-test §6) and the run log.
 
-  plus each bug's content (per template) for the user to read.
+## 6. Finish
 
-## 6. Create on Jira (only after approval)
-
-Per the Jira rules in CLAUDE.md:
-
-1. Ask Sprint/Parent: suggest Epic `General Bug Sprint <N>` of the current sprint; user confirms. Assignee empty unless the user names one.
-2. Plan (read-only, checks duplicate summaries):
-   `cd $HOME/mnt/__PROJECT_NAME__ && python3 scripts/jira_ops.py create --type Bug --summary "<title>" --description-file tickets/<KEY>/bugs/<TC_ID>_bug.body.txt [--parent <EPIC>] [--sprint <ID>] [--qc me]`
-   (`.body.txt` = body without the title line.) `device_bash` gets `403 from proxy` → give the user the Terminal command, wait for "xong", read `jira-out/latest.md`.
-3. Send the review table from the plan → wait for explicit approval ("ok", "tạo đi") → `python3 scripts/jira_ops.py apply <plan>`.
-4. `jira_ops.py` can't attach images: remind the user to drag `tickets/<KEY>/bugs/<TC_ID>.png` into the new issue (at `<screenshot>` in the description).
-5. Once keyed: append `Bug: <KEY>` to the TC's Note in the sheet (run-test §6.3) and update the run log.
-
-## 7. Finish
-
-Summary table: TC ID · Title · Jira key + link (or "not created") · image attached or not · items waiting on the user.
-Reply to the user in Vietnamese.
+Table: TC ID · Title · Jira key + link (or "not created") · screenshot attached? · items waiting on the user.

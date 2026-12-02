@@ -1,24 +1,23 @@
 ---
 name: "verify-bug-jira"
-description: "Use when asked to verify/retest/validate a Jira bug (link or key like MART-3190, status READY FOR TESTING) on a2zflow: read ticket, retest in Chrome, capture evidence, draft the Jira comment."
+description: "Use when the user types /validate-bug MART-xxxx [...] or asks to verify/retest/validate Jira bugs (status READY FOR TESTING) on a2zflow: read ticket, retest in Chrome, capture evidence, draft the Jira comment (ACCEPT PASSED / REOPEN)."
 ---
 
-# Verify (retest) a Jira bug on a2zflow
+# /validate-bug — verify (retest) Jira bugs on a2zflow
+
+Syntax: `/validate-bug MART-xxxx [MART-yyyy ...]`
 
 Goal: read bug → retest on the environment → capture evidence → write the Jira comment in the team template (ACCEPT PASSED / REOPEN). Never write to Jira yourself.
 
 ## 1. Read the ticket
-Use `scripts/jira_reader.py` in project `__PROJECT_NAME__`, per skill `jira-links-via-mcp`. No Atlassian MCP (IP-blocked); no Chrome for reading Jira.
-1. Fresh `jira/<KEY>.md` exists → read it: `cd $HOME/mnt/__PROJECT_NAME__ && cat jira/<KEY>.md`.
-2. Otherwise try in `device_bash`:
-   `cd $HOME/mnt/__PROJECT_NAME__ && env -u JIRA_BASE_URL -u JIRA_EMAIL -u JIRA_API_TOKEN python3 scripts/jira_reader.py <KEY> --config ~/Projects/CLAUDE/jira_config.json -o jira`
-   - `Tunnel connection failed: 403` / `403 from proxy` (egress blocks atlassian.net) → give the user this Terminal command and wait for "xong":
-     ```bash
-     cd __PROJECT_DIR__ && unset JIRA_BASE_URL JIRA_EMAIL JIRA_API_TOKEN && python3 scripts/jira_reader.py <KEY> --config ~/Projects/CLAUDE/jira_config.json -o jira
-     ```
-   - Need images/video from the bug → add `--download-attachments`, then `device_stage_files` + Read.
-   - Config: `~/Projects/CLAUDE/jira_config.json`. Only check token length/prefix (~192, `ATATT`); NEVER print it.
-3. Read `jira/<KEY>.md` (description, AC, comments, attachments, issuelinks, parent).
+
+Skill `read-jira` (`python3 scripts/jira_reader.py <KEY...> -o jira`, Terminal fallback per **Running scripts** in `CLAUDE.md`). Need the bug's images/video → `--download-attachments`. Read description, AC, comments, attachments, links, parent.
+
+## 1b. Several keys (save tokens)
+
+- **1 key:** main session does everything.
+- **≥ 2 keys:** main session reads all tickets first. Retest + evidence per key → one `Agent` subagent with `model: "sonnet"`, run **sequentially** (shared Chrome). Brief: key, environment, steps, expected, clarifying comments, retest checklist (§2), screenshot path; follow §3–§5, don't write to Jira, don't ask the user. Return `{key, result: Fixed|Not fixed|Blocked, observed, evidence_paths}`.
+- Main session drafts all comments (§6) and one summary table: key · result · evidence · comment.
 
 ## 2. Analyze before testing
 Extract: environment (title tag, e.g. `[DEV STAGE]`), screen/feature, Steps to Reproduce, Expected (text in backticks/quotes must match exactly), old Actual, and **comments** (often clarify the requirement, e.g. "500 characters including spaces", FE/BE scope).
@@ -56,7 +55,7 @@ Reuse the existing DEV fixture workflow; do NOT create new or delete:
 - Default **1 image per case** — exactly where the ticket's Expected points. Extra images only when truly needed and labeled by case; the summary table is always 1 row = 1 case.
 - Copy to `/mnt/user-data/outputs/<KEY>_evidence/` with clear names: `01_<case>.png`, `02_<case>.png`…; `SendUserFile` then `device_commit_files` to `__HOME__/Projects/CLAUDE/jira/<KEY>_evidence/`.
 - Tell the user the folder path and case → file mapping.
-- **Show images in chat for copying**: always call `SendUserFile` with ALL evidence images in one call, `display: "render"`, `status: "normal"`, `caption` with a short mapping (e.g. `01 = File tooltip; 02 = Select Input Source panel`). Files written with `cp` don't show in chat, so this is mandatory — the user needs to see the images right away to drag them into Jira's Evidence column.
+- **Cowork — show images in chat for copying**: always call `SendUserFile` with ALL evidence images in one call, `display: "render"`, `status: "normal"`, `caption` with a short mapping (e.g. `01 = File tooltip; 02 = Select Input Source panel`). Files written with `cp` don't show in chat, so this is mandatory — the user needs to see the images right away to drag them into Jira's Evidence column.
 
 ## 5. Verdict
 - PASSED: every Expected point observed on the UI.
@@ -82,11 +81,9 @@ ACCEPT PASSED on <DD/MM/YYYY>
                Step 2: <step>
                Step 3: Verify that <expected in `backtick`> | [Screenshot – <case>] |
 
-Env: DEV (dev.a2zflow.ai)
-Note: <not covered, e.g. BE validation>
-
 Thanks,
 ```
+- Do NOT add `Env:` or `Note:` lines; report not-covered points to the user in chat only.
 - FAILED: replace the status with `REOPEN`, add an Actual column/row for failed cases.
 - Remind the user: green lozenge via `/status` in Jira; drag images from the evidence folder into the Evidence column; @mentions must be retyped in Jira.
 - Use `addCommentToJiraIssue` / `transitionJiraIssue` only when the user explicitly asks and the MCP works.
@@ -94,4 +91,3 @@ Thanks,
 ## 7. Finish
 Short summary: per-case results (table, 1 row = 1 case), not-covered points, test data created on the env, and ask whether to delete it (except the §3a fixture workflow — always keep).
 Before sending the summary, confirm the evidence images were shown in chat (§4 `SendUserFile`); if not, send them now.
-Reply to the user in Vietnamese.

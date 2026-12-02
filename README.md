@@ -1,54 +1,53 @@
-# AI-QA-Agent — bộ skill QA cho Claude (Cowork)
+# AI-QA-Agent — bộ skill QA cho Claude & Antigravity
 
-Bộ skill để Claude (Cowork) — và Antigravity/agy — làm QA trên **a2zflow**, Jira `ossworks.atlassian.net`, project **MART**.
+Bộ skill + script để Claude (Cowork / Claude Code) — và Antigravity (`agy`) — làm QA trên **a2zflow**, Jira `ossworks.atlassian.net`, project **MART**: sinh test case, chạy test case từ Google Sheet, viết bug, retest bug, tạo ticket, khởi động sprint.
 
-## Lệnh nhanh (gõ trong chat Cowork)
+## Lệnh nhanh
 
-| Lệnh | Làm gì |
-|---|---|
-| `/generate-testcase <MART-xxx \| link \| requirement>` | Sinh test case → CSV 14 cột → Google Sheet trong Drive folder `QA Testcases` |
-| `/run-test <sheet URL> [MART-xxx] [TC_001-TC_020 \| all \| failed]` | Chạy TC từ Google Sheet trên a2zflow, ghi kết quả về sheet |
-| `/create-bug-report` | Viết bug report theo mẫu team cho các TC FAILED |
-| `/validate-bug MART-3190 [MART-3191…]` | Retest bug, chụp evidence, soạn comment Jira (ACCEPT PASSED / REOPEN) |
-| `/create-ticket qc MART-… \| epic N \| bug … \| task …` | Tạo task QC / Epic sprint / Bug / task — luôn qua bảng review, chờ duyệt |
-| "start new sprint" | Tạo 2 Epic → tạo task QC → dọn file cũ → báo cáo |
+| Lệnh | Skill | Làm gì |
+|---|---|---|
+| `/generate-testcase <MART-xxx \| link \| requirement> [--openai]` | `generate-testcase` | Sinh test case → CSV 14 cột đã validate → Google Sheet (folder `QA Testcases`). `--openai`: để OpenAI viết |
+| `/run-test <sheet URL> [MART-xxx] [TC_001-TC_020 \| all \| failed]` | `run-test` | Chạy TC trên a2zflow (Chrome, hoặc giao cho agy), ghi kết quả về sheet |
+| `/create-bug-report [TC_ID…]` | `create-bug-report` | Viết bug theo mẫu team cho TC FAILED, tạo Jira sau khi duyệt |
+| `/validate-bug MART-3190 [MART-3191…]` | `verify-bug-jira` | Retest bug, chụp evidence, soạn comment Jira (ACCEPT PASSED / REOPEN) |
+| `/create-ticket qc MART-… \| epic N \| bug … \| task …` | `create-ticket` | Tạo task QC / 2 Epic sprint / bug / task — luôn qua bảng review |
+| "start new sprint" | `start-new-sprint` | 2 Epic → task QC → dọn file (`sprint-cleanup`) → báo cáo |
+| Dán link Jira / `MART-xxxx` | `read-jira` | Đọc ticket bằng `jira_reader.py` (không dùng trình duyệt) |
 
-Luồng gợi ý: `/generate-testcase MART-xxx` → nhận link sheet → `/run-test <link> all` → `/create-bug-report`.
+Luồng gợi ý: `/generate-testcase MART-xxx` → link sheet → `/run-test <link> all` → `/create-bug-report` → khi dev fix: `/validate-bug`.
 
-## Trong repo
+Nguyên tắc chung: mọi thao tác ghi Jira / xoá file đều **lập kế hoạch → bảng review → chờ bạn duyệt** rồi mới làm. Không bao giờ chạy trên production.
+
+## Cấu trúc repo
 
 ```
-skills/                 Skill Claude — install.sh đóng gói ra dist/*.zip để upload vào Claude
-  run-test  validate-bug  create-bug-report  generate-testcase
-  start-new-sprint  sprint-cleanup  sprint-epics-via-antigravity
-  jira-via-antigravity  jira-links-via-mcp  verify-bug-jira
-project-template/       Thư mục project QA (folder add vào Cowork)
-  CLAUDE.md             Quy tắc cho Claude (Jira, lệnh nhanh, model theo việc)
-  GEMINI.md             Quy tắc cho Antigravity (agy)
-  00-index/README.md    Mục lục + quy ước đặt tên file
-  guidelines/           Chuẩn QA + prompt sinh test case
-  scripts/              jira_ops.py, jira_reader.py, validate_testcases_csv.py, sprint_cleanup.py
-  skills/               Tài liệu tham khảo dùng chung (execute-tcs-ref/, start-new-sprint-detail.md,
-                        delegate-tcs-antigravity.md)
-  templates/            Brief/schema cho agy, mẫu writeback, run log
-  setup/                Cài Antigravity
-  .agents/skills/       Skill Antigravity (agy tự đọc khi chạy trong project)
-install.sh              Cài / cập nhật cho từng người
+skills/                   NGUỒN DUY NHẤT của 8 skill (Claude + Antigravity)
+  run-test/references/    tài liệu run-test chỉ mở khi cần (sheet I/O, báo cáo, ghi chú a2zflow, giao cho agy)
+project-template/         khung thư mục project QA (folder add vào Cowork)
+  CLAUDE.md               quy tắc chung: lệnh, cách chạy script, quy tắc Jira, quy ước
+  GEMINI.md               phần riêng cho agy (trỏ về CLAUDE.md)
+  guidelines/             chuẩn QA + prompt sinh test case
+  scripts/                jira_reader.py, jira_ops.py, validate_testcases_csv.py,
+                          gen_testcases_openai.py, sprint_cleanup.py (chỉ stdlib, không cần pip)
+  templates/ setup/       brief/schema cho agy, mẫu run log; hướng dẫn cài agy
+install.sh                cài / cập nhật cho từng người
 tools/
-  export_from_project.py  Maintainer: đưa thay đổi từ project của mình về repo
-  obsolete.txt            File đã bỏ — install.sh --update chuyển sang *.bak, export bỏ qua
+  check.py                kiểm tra repo (link skill, placeholder, token lộ…) — chạy trước khi commit
+  export_from_project.py  maintainer: đưa thay đổi file project về project-template/
+  obsolete.txt            file / skill đã bỏ (install.sh dọn giúp)
+tests/                    test cho script + installer (python3 -m unittest discover -s tests)
 ```
 
-Skill và tài liệu cho Claude/agy viết bằng **tiếng Anh** để tiết kiệm token; Claude vẫn trả lời bằng tiếng Việt, còn test case, bug report, comment Jira viết bằng tiếng Anh. README và `install.sh` giữ tiếng Việt.
+`install.sh` sinh ra từ `skills/`: `dist/*.zip` (upload vào Claude), `<project>/.agents/skills/` (cho agy) và tuỳ chọn `~/.claude/skills/` (Claude Code). Không sửa skill trong project — sửa ở `skills/` của repo.
 
-File trong repo dùng placeholder (`__PROJECT_DIR__`, `__QC_NAME__`…); `install.sh` điền đúng tên và đường dẫn của từng người. **Không commit token, `.env`, `tickets/`, `jira-out/`.**
+Skill và tài liệu cho AI viết bằng **tiếng Anh** để tiết kiệm token; Claude vẫn trả lời bằng tiếng Việt, còn test case / bug / comment Jira bằng tiếng Anh. File dùng placeholder (`__PROJECT_DIR__`, `__QC_NAME__`…) — `install.sh` điền cho từng người. **Không commit token, `.env`, `tickets/`, `jira-out/`.**
 
 ## 1. Cần có trước
 
 - macOS, **Claude Desktop** (gói có Cowork), `python3` (thiếu thì `xcode-select --install`), `git`.
 - Tài khoản Jira `ossworks.atlassian.net` có quyền tạo issue trong MART.
 - Chrome + extension Claude in Chrome (cho `run-test`, `validate-bug`).
-- Tuỳ chọn: Antigravity CLI (`agy`) — xem `project-template/setup/antigravity-setup.md`.
+- Tuỳ chọn: Antigravity CLI (`agy`) — `project-template/setup/antigravity-setup.md`; OpenAI API key (cho `--openai`).
 
 ## 2. Cài lần đầu
 
@@ -60,19 +59,28 @@ bash install.sh
 
 Script hỏi tên và thư mục project (mặc định `~/Projects/qa-agents-project`), rồi:
 
-1. Tạo thư mục project từ `project-template/`, điền tên + đường dẫn của bạn.
-2. Tạo `~/Projects/CLAUDE/jira_config.json` rỗng (quyền 600), copy `jira_reader.py` vào đó. Có token rồi thì chạy `jira_ops.py check` luôn.
-3. Đóng gói skill đã cá nhân hoá vào `dist/*.zip`.
+1. Tạo thư mục project từ `project-template/` + `.agents/skills/`, điền tên và đường dẫn của bạn.
+2. Tạo `~/Projects/CLAUDE/jira_config.json` rỗng (quyền 600). Có token rồi thì chạy `jira_ops.py check` luôn.
+3. Đóng gói skill vào `dist/*.zip`.
 
-Tuỳ chọn: `--name "Tên"`, `--project-dir ~/path`, `--claude-code` (cài thêm vào `~/.claude/skills`), `-y`.
+Tuỳ chọn: `--name "Tên"`, `--project-dir ~/path`, `--claude-code` (cài thêm vào `~/.claude/skills`), `--no-open`, `-y`. Xem `bash install.sh --help`.
 
 ## 3. Các bước làm tay
 
 1. **Jira API token:** tạo tại https://id.atlassian.com/manage-profile/security/api-tokens → điền `email` + `api_token` vào `~/Projects/CLAUDE/jira_config.json`. Không gửi token cho ai, không dán vào chat.
-2. **Kiểm tra:** `cd <thư mục project> && python3 scripts/jira_ops.py check` → phải thấy `OK — … user: <tên bạn>`.
+2. **Kiểm tra:** `cd <thư mục project> && python3 scripts/jira_ops.py check` → thấy `OK — … user: <tên bạn>`.
 3. **Upload skill:** Claude → Settings → Capabilities → Skills → *Upload skill* → lần lượt các file trong `dist/`.
 4. **Connector:** Settings → Connectors → Google Drive (cho `/generate-testcase`).
 5. **Cowork:** tạo task mới *liên kết với máy này* → Add folder: thư mục project.
+6. **Tuỳ chọn — OpenAI key** (cho `/generate-testcase … --openai`):
+
+   ```bash
+   printf '{"api_key": "sk-...", "model": "gpt-5"}\n' > ~/Projects/CLAUDE/openai_config.json
+   chmod 600 ~/Projects/CLAUDE/openai_config.json
+   cd <thư mục project> && python3 scripts/gen_testcases_openai.py --check
+   ```
+
+   Hoặc biến môi trường `OPENAI_API_KEY` (+ `OPENAI_MODEL`). Chạy tay: `python3 scripts/gen_testcases_openai.py MART-3129 [MART-3130 …]` → `tickets/<KEY>/testcases_<ngày>.csv`, tự validate. `--dry-run` để xem prompt mà không gọi OpenAI.
 
 ## 4. Cập nhật khi repo có bản mới
 
@@ -82,24 +90,43 @@ git pull
 bash install.sh --update -y
 ```
 
-- `scripts/` luôn lấy bản mới. Các file khác trong project được ghi đè, bản cũ lưu `*.bak`.
-- `CLAUDE.md` / `GEMINI.md` không bị ghi đè: bản mới nằm ở `CLAUDE.md.new` để bạn tự gộp.
-- Skill Claude: xoá skill cũ trùng tên trong Settings rồi upload lại file trong `dist/` (chỉ cần những skill có thay đổi — xem `git log --stat skills/`).
+- `scripts/` và `.agents/skills/` luôn lấy bản mới. File khác trong project được ghi đè, bản cũ lưu `*.bak`.
+- `CLAUDE.md` / `GEMINI.md` không bị ghi đè: bản mới ở `CLAUDE.md.new` để bạn tự gộp.
+- File/skill đã bỏ được chuyển vào `<project>/.obsolete/<thời gian>/` (không xoá hẳn).
+- Skill Claude: upload lại các file `dist/` có thay đổi (xoá bản cũ trùng tên trước). Cuối script in danh sách **skill cũ cần xoá** trong Settings.
+
+### Lên v2 (từ bản có 10 skill)
+
+Gộp còn 8 skill. Trong Claude → Settings → Skills, **xoá**: `validate-bug`, `jira-links-via-mcp`, `jira-via-antigravity`, `sprint-epics-via-antigravity` (và `execute-tcs-agent`, `create-bug-ticket` nếu từng upload), rồi upload toàn bộ `dist/`.
+
+| Bản cũ | v2 |
+|---|---|
+| `jira-links-via-mcp` | `read-jira` |
+| `validate-bug` + `verify-bug-jira` | `verify-bug-jira` (vẫn gõ `/validate-bug`) |
+| `jira-via-antigravity`, `sprint-epics-via-antigravity` (agy + twg-jira) | `create-ticket` + `start-new-sprint` qua `jira_ops.py` |
+| `create-bug-report` + `create-bug-ticket` | `create-bug-report` |
+| `run-test` + `execute-tcs-agent` + `project/skills/*.md` | `run-test` (+ `references/`) |
+
+`CLAUDE.md` v2 có mục **Running scripts** và **Jira rules** mà mọi skill dựa vào — nhớ gộp `CLAUDE.md.new`.
 
 ## 5. Lỗi hay gặp
 
 | Triệu chứng | Xử lý |
 |---|---|
-| `ERROR: thiếu [...] trong jira_config.json` | Điền email + api_token (§3.1) |
-| `401 sai email/API token` | Token copy thiếu (bắt đầu `ATATT`), hoặc biến `JIRA_*` trong Terminal ghi đè → `unset JIRA_BASE_URL JIRA_EMAIL JIRA_API_TOKEN` |
-| `403 … from proxy` khi Claude chạy | Mạng Cowork chặn atlassian.net → Claude đưa lệnh, bạn chạy trong Terminal rồi nhắn "xong"; hoặc nhờ admin thêm `ossworks.atlassian.net` vào allowlist |
-| `403 không có quyền` trong Terminal | Tài khoản thiếu quyền trong MART |
+| `missing Jira credentials` / `thiếu [...]` | Điền email + api_token (§3.1) |
+| `401 bad email/API token` | Token copy thiếu (bắt đầu `ATATT`, ~192 ký tự) |
+| `403 … from proxy` khi Claude chạy | Mạng Cowork chặn atlassian.net → Claude đưa lệnh, bạn chạy trong Terminal rồi nhắn "xong"; hoặc nhờ admin allowlist `ossworks.atlassian.net` |
+| `403` trong Terminal | Thiếu quyền trong MART, hoặc chưa bật VPN công ty |
+| `missing OpenAI key` / `OpenAI 401` | Tạo/sửa `~/Projects/CLAUDE/openai_config.json` (§3.6) |
+| `OpenAI 429` | Hết quota hoặc bị rate limit — kiểm tra billing OpenAI |
 | macOS chặn chạy script | `xattr -dr com.apple.quarantine .` trong thư mục repo |
+
+Script đọc `jira_config.json` trước biến môi trường `JIRA_*`, nên biến cũ còn sót trong Terminal không còn gây lỗi 401.
 
 ## Đóng góp (maintainer)
 
-Sửa skill trong project của mình → đưa về repo:
-
-1. Skill Claude: chép `SKILL.md` mới vào `skills/<tên>/` (hoặc nhờ Claude: "cập nhật repo skill").
-2. File project: `python3 tools/export_from_project.py --src ~/Projects/<project của bạn> --name <Tên bạn> --email <email>` — copy vào `project-template/`, thay thông tin cá nhân bằng placeholder và báo lỗi nếu còn sót token/đường dẫn cá nhân.
-3. `git diff` → commit → push (hoặc mở PR).
+1. **Skill:** sửa trực tiếp `skills/<tên>/`. Skill mới: thư mục mới có `SKILL.md` (frontmatter `name` = tên thư mục). Bỏ skill: xoá thư mục + thêm `skill:<tên>` vào `tools/obsolete.txt`.
+2. **File project** (CLAUDE.md, scripts, guidelines…): sửa trong `project-template/`, hoặc từ project đang dùng:
+   `python3 tools/export_from_project.py --src ~/Projects/<project> --name <Tên> --email <email>` (thay thông tin cá nhân bằng placeholder, báo nếu còn sót token/đường dẫn).
+3. Kiểm tra: `python3 tools/check.py && python3 -m unittest discover -s tests` (CI chạy lại trên mỗi PR).
+4. `git diff` → commit → PR.

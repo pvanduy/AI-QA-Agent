@@ -1,42 +1,26 @@
 ---
 name: "sprint-cleanup"
-description: "Use at start new sprint (step 3, after Epics and QC tasks) or when the user wants to clean up/delete unneeded files in __PROJECT_NAME__ (\"dọn file\"): old tickets, jira-out logs, .DS_Store."
+description: "Use at start new sprint (step 3) or when the user wants to clean up / delete unneeded files in the QA project (\"dọn file\"): old ticket folders, jira-out logs, .DS_Store. Plan → review → delete only after approval."
 ---
 
-# Clean up files after start new sprint
+# Clean up project files
 
-Project: `__PROJECT_DIR__` (in `device_bash`: `$HOME/mnt/__PROJECT_NAME__`).
-Script: `scripts/sprint_cleanup.py` (stdlib; commands `plan` and `apply --confirm`).
-
-## What gets deleted / kept
+Script: `scripts/sprint_cleanup.py` (stdlib; `plan`, then `apply --confirm`), run per **Running scripts** in `CLAUDE.md` / `GEMINI.md`.
 
 | Deleted | Rule |
 |---|---|
-| `tickets/<KEY>/` | KEY **not** in the new sprint's ticket list → whole folder (CSV, run logs, evidence) |
-| `jira-out/*` | Everything except `latest.md` (check/read/search logs, plan_*.json) |
-| `.DS_Store` | Everywhere |
+| `tickets/<KEY>/` | KEY **not** in the keep list → whole folder (CSV, runs, evidence) |
+| `jira-out/*` | everything except `latest.md` |
+| `.DS_Store` | everywhere |
 
-Never touched: `scripts/ skills/ guidelines/ templates/ setup/ 00-index/ claude/ CLAUDE.md jira_config.json`.
-Deletion is **permanent** (no Trash). Test cases remain on Google Sheets (link in `sheet-link.md`).
+Never touched: `scripts/ guidelines/ templates/ setup/ 00-index/ .agents/ CLAUDE.md GEMINI.md`. Deletion is **permanent** (no Trash); test cases stay in Google Sheets (`sheet-link.md`).
 
 ## Flow
 
-1. **Keep list** = source tickets of the new sprint (pasted in step 2 of "start new sprint"). Missing → ask the user for IDs; or read from Jira with `python3 scripts/jira_ops.py search "project = MART AND sprint = <id>"`. No list → don't run (it would delete all of tickets/).
-2. **Plan (no deletion):**
-   ```
-   cd $HOME/mnt/__PROJECT_NAME__ && python3 scripts/sprint_cleanup.py plan --keep MART-xxxx MART-yyyy --sprint N
-   ```
-3. **Send the review table** exactly as printed (item, reason, file count, size, modified date). Add one line: deletion is permanent; name any extra tickets to keep and `plan` will be rerun with more `--keep`.
-4. **Wait for explicit approval** ("ok", "xoá đi", "duyệt"). No approval / silence → don't delete.
-5. **Delete:**
-   - First time in the session, `device_bash` has no delete permission → call `device_request_delete_permission` for `__PROJECT_DIR__`, reason states the item count.
-   - Then `python3 scripts/sprint_cleanup.py apply --confirm` (deletes only the items in the just-reviewed `.sprint-cleanup-plan.json`).
-   - Permission denied → give the user the Terminal command `cd __PROJECT_DIR__ && python3 scripts/sprint_cleanup.py apply --confirm`, wait for "xong".
-6. **Send the result table** printed by the script. Error rows → tell the user; rerunning `apply --confirm` is safe.
+1. **Keep list** = the new sprint's source tickets (from start-new-sprint step 2), plus any in-progress ticket the user mentions. Missing → ask, or `python3 scripts/jira_ops.py search "project = MART AND sprint = <id>"`. **No list → don't run** (it would delete all of `tickets/`).
+2. **Plan:** `python3 scripts/sprint_cleanup.py plan --keep MART-xxxx MART-yyyy --sprint N` (deletes nothing).
+3. Send the review table exactly as printed + "deletion is permanent; name extra tickets to keep". **Stop.**
+4. Explicit approval ("ok", "xoá đi", "duyệt") → `python3 scripts/sprint_cleanup.py apply --confirm` (deletes only the reviewed `.sprint-cleanup-plan.json`). Cowork: call `device_request_delete_permission` first if needed; denied → give the user the Terminal command.
+5. Send the result table. Error rows → tell the user; rerunning `apply --confirm` is safe.
 
-## Notes
-
-- Don't add deletion rules beyond the table; other file types → ask the user, change the script, never delete by hand.
-- Don't delete an in-progress ticket folder the user mentions even if not in the new sprint — add it to `--keep`.
-- Inside "start new sprint": include cleanup results in the final summary table.
-- Reply to the user in Vietnamese.
+Don't add deletion rules or delete by hand — other file types → ask, change the script.

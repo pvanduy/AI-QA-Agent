@@ -12,7 +12,7 @@ Quy tắc chọn file xoá:
   1. tickets/<KEY>/      — KEY không nằm trong --keep (ticket của sprint mới) → xoá cả thư mục
   2. jira-out/*          — mọi file trừ latest.md (log check/read/search..., plan_*.json đã apply)
   3. .DS_Store           — ở mọi nơi trong project
-Không bao giờ đụng: scripts/ skills/ guidelines/ templates/ setup/ 00-index/ claude/ CLAUDE.md jira_config.json
+Không bao giờ đụng: scripts/ guidelines/ templates/ setup/ 00-index/ .agents/ CLAUDE.md GEMINI.md jira_config.json
 """
 import argparse
 import datetime as dt
@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLAN = os.path.join(ROOT, ".sprint-cleanup-plan.json")
 KEY_RE = re.compile(r"^[A-Z][A-Z0-9]+-\d+$")
 PROTECTED_TOP = {"scripts", "skills", "guidelines", "templates", "setup", "00-index", "claude",
-                 "CLAUDE.md", "jira_config.json", ".git"}
+                 ".agents", "CLAUDE.md", "GEMINI.md", "jira_config.json", ".git"}
 
 
 def size_of(path):

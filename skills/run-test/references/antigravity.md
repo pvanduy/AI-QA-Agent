@@ -1,11 +1,8 @@
----
-name: delegate-tcs-antigravity
-description: Use when executing a2zflow test cases and the antigravity MCP tools are available. Claude validates, batches, reviews only FAILED/BLOCKED plus spot-checks, and writes the run log and bug drafts; Antigravity (agy) runs the TCs, captures evidence and (option A) writes the sheet.
----
+# run-test reference — delegate TC execution to Antigravity (v2)
 
-# Delegate TC execution to Antigravity — v2 (2026-10-31)
+Loaded by skill `run-test` when the `antigravity` MCP tools are available. Paths like `templates/`, `setup/` are in the QA project folder.
 
-Extends skill `run-test` (agy: skill `execute-tcs-agent`). All its rules still apply (§0, §7, §9, §10, §11, §12), **except** 3 overrides:
+Extends skill `run-test`. All its rules still apply (§0, §7, §9, §10, §11, §12), **except** 3 overrides:
 1. agy operates the UI and captures evidence (not Claude).
 2. The sheet is written **after review, in one batch** (overrides §0.6 "write right after each TC"); `sheet-writeback.csv` + run log are the backup.
 3. The sheet is written by agy (option A) or the user (option B), not Claude.
@@ -44,7 +41,7 @@ tickets/<KEY>/runs/<YYYY-MM-DD>_<tab-or-scope>/
 agy may only write inside `tickets/*/runs/` (setup §2).
 
 ## 3. Step 1 — Claude: read sheet, validate, batch
-- Pre-flight per execute §3. Read **only needed columns** via gviz (execute §6.1).
+- Pre-flight per run-test §3. Read **only needed columns** via gviz (run-test §6.1).
 - TCs invalid per §7 → not delegated; straight into `sheet-writeback.csv` as BLOCKED.
 - TCs with §9 side-effect steps → ask the user; unattended → BLOCKED `Needs confirmation`. Not delegated.
 - Batches ≤10 TCs: group same Pre-condition/fixture, sheet order, dependencies first, logout/session last.
@@ -79,7 +76,7 @@ Filter with `jq` on the Mac; only bring needed TCs into context:
 | BLOCKED | Read the reason. Flaky env / agy misread a step → redelegate a small batch or Claude runs it. Valid reason (§7, §9, permissions) → BLOCKED |
 
 - Viewing images: `device_stage_files` only the needed files, then Read. Never stage the whole evidence folder.
-- Claude rewrites Actual Result per execute §11 (1–3 sentences, English) from `observed`.
+- Claude rewrites Actual Result per run-test §11 (1–3 sentences, English) from `observed`.
 - Write `review.json`: `[{"id","final_status","actual_result","note_entry","verified":"auto|evidence|chrome|spot","bug":true|false}]`.
 - Note entry: `[EXEC <YYYY-MM-DD> DEV] via agy` (+ `verified by Claude` for TCs whose evidence was viewed/reproduced/spot-checked).
 
@@ -89,7 +86,7 @@ Claude generates **one** `sheet-writeback.csv` for the run (from all `review.jso
 Before export, check with a script: no cell starts with `= + - @`, no line breaks, Status ∈ {PASSED, FAILED, BLOCKED}, no duplicate IDs.
 
 **Option A — agy writes**
-- Call agy with `templates/agy-sheet-write-brief.md`. agy follows execute §6.3: Name Box, check ID + Scenario before typing, watch autocomplete, re-read after writing.
+- Call agy with `templates/agy-sheet-write-brief.md`. agy follows run-test §6.3: Name Box, check ID + Scenario before typing, watch autocomplete, re-read after writing.
 - agy returns `writeback-verify.json`: `[{"id","row","written","readback_match","error"}]`.
 - Claude only checks: row count = TC count and all `readback_match` = true (`jq`). Cross-check with 1 gviz query counting Status in scope. Error rows → Claude fixes in Chrome (§6.3) or hands to the user.
 - Requires agy's browser signed in to Google with edit access. Otherwise option B.
@@ -101,15 +98,15 @@ Before export, check with a script: no cell starts with `= + - @`, no line break
 
 ## 8. Step 6 — Claude: run log, bug drafts
 - `run-log.md` per `templates/run-log.md` (Executor = agy/Claude, Verified = auto/evidence/chrome/spot columns).
-- `bug-drafts.md`: one draft per FAILED TC per execute §12 / skill `create-bug-report`, evidence pointing to files in `evidence/`.
+- `bug-drafts.md`: one draft per FAILED TC per run-test §12 / skill `create-bug-report`, evidence pointing to files in `evidence/`.
 - Create Jira only after user confirmation, then add `Bug: <KEY>` to Note (via option A/B).
-- End of run: summary per execute §13 + merged `created_data` from all `results.json`.
+- End of run: summary per run-test §13 + merged `created_data` from all `results.json`.
 
 ## 9. Never delegate to agy
 Jira; §9 side-effect steps; credentials; editing TC definitions; writing sheet columns outside `sheet-writeback.csv`; writing files outside `tickets/*/runs/`.
 
 ## 10. When agy fails
-- Timeout / status ≠ SUCCESS / `state: error`: retry the batch once with fewer TCs; still failing → Claude runs it in Chrome per skill `run-test`, noting the reason in the run log.
+- Timeout / status ≠ SUCCESS / `state: error`: retry the batch once with fewer TCs; still failing → Claude runs it in Chrome per skill `run-test` itself, noting the reason in the run log.
 - Soft-denied permission (stderr notice, results missing steps or images): stop delegating, ask the user to update `settings.json`.
 - Mid-run timeout: TCs already in `results.json` stay; missing TCs → new batch with only those.
-- No `antigravity health` OK → run entirely per skill `run-test`, tell the user in 1 line.
+- No `antigravity health` OK → run entirely per skill `run-test` itself, tell the user in 1 line.
