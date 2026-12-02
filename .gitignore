@@ -24,3 +24,6 @@ jira-out/
 jira/
 outputs/
 .obsolete/
+
+# CI / config riêng
+.github/
