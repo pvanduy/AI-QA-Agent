@@ -1,6 +1,6 @@
-# run-test — reference: sheet-io.md
+# run-test reference — sheet-io.md
 
-Split from skill `run-test`. Open only when needed.
+Loaded on demand by skill `run-test`. Section numbers match its SKILL.md.
 
 ## 2. Tools in Cowork
 

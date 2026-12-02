@@ -1,6 +1,6 @@
-# run-test — reference: reporting.md
+# run-test reference — reporting.md
 
-Split from skill `run-test`. Open only when needed.
+Loaded on demand by skill `run-test`. Section numbers match its SKILL.md.
 
 ## 12. Bug reports for FAILED TCs → skill `create-bug-report`
 

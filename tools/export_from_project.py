@@ -2,8 +2,8 @@
 """Cập nhật repo qa-agents-team từ project QA đang dùng (dành cho người maintain).
 
 - Copy các file dùng chung của project (CLAUDE.md, GEMINI.md, guidelines/, scripts/,
-  skills/, templates/, 00-index/, setup/antigravity-setup.md, .agents/skills/)
-  vào project-template/.
+  templates/, 00-index/, setup/antigravity-setup.md) vào project-template/.
+- KHÔNG copy .agents/skills/: skill chỉ sửa ở skills/ của repo (install.sh sinh ra .agents/skills).
 - Thay thông tin cá nhân bằng placeholder (__PROJECT_DIR__, __PROJECT_NAME__,
   __HOME__, __QC_NAME__) trong project-template/ và skills/ — install.sh sẽ điền lại
   cho từng người.
@@ -11,15 +11,14 @@
 
 Dùng (Terminal Mac, trong thư mục repo):
   python3 tools/export_from_project.py --src ~/Projects/johns-agents-project --name John
-Skill Claude (skills/<tên>/SKILL.md) tải bản mới từ Claude rồi chép đè vào skills/ trước
-khi chạy script này (hoặc nhờ Claude: "cập nhật repo skill").
+Sửa skill: sửa trực tiếp skills/<tên>/ trong repo, chạy python3 tools/check.py, rồi bash install.sh.
 """
 import argparse, os, re, shutil, sys
 from pathlib import Path
 
-INCLUDE = ["CLAUDE.md", "GEMINI.md", "00-index", "guidelines", "scripts", "skills",
-           "templates", "setup/antigravity-setup.md", ".agents/skills"]
-SKIP_NAMES = {".DS_Store", "__pycache__", "jira_config.json"}
+INCLUDE = ["CLAUDE.md", "GEMINI.md", "00-index", "guidelines", "scripts",
+           "templates", "setup/antigravity-setup.md"]
+SKIP_NAMES = {".DS_Store", "__pycache__", "jira_config.json", "openai_config.json", "*.bak", "*.new"}
 TEXT_EXT = {".md", ".py", ".txt", ".json", ".csv", ".sh", ".yml", ".yaml", ""}
 
 
@@ -85,7 +84,7 @@ def main():
     if obs.exists():
         for line in obs.read_text(encoding="utf-8").splitlines():
             line = line.strip()
-            if line and not line.startswith("#"):
+            if line and not line.startswith("#") and not line.startswith("skill:"):
                 x = tpl / line
                 if x.is_dir():
                     shutil.rmtree(x); print(f"  - bỏ (obsolete): {line}")

@@ -4,8 +4,8 @@ jira_ops.py — Thao tác Jira cho QA (project MART) qua REST API. Chỉ dùng s
 Thay cho Antigravity (agy + twg-jira).
 
 Credentials (lấy cái đầu tiên tìm thấy):
-  --config <file>  |  env JIRA_BASE_URL/JIRA_EMAIL/JIRA_API_TOKEN  |  jira_config.json ở thư mục hiện tại,
-  cạnh script, ~/Projects/CLAUDE/jira_config.json, ~/.jira_config.json
+  --config <file>  |  jira_config.json ở thư mục hiện tại, cạnh script, ~/Projects/CLAUDE/, ~/
+  |  env JIRA_BASE_URL/JIRA_EMAIL/JIRA_API_TOKEN (chỉ khi không có file — file luôn thắng)
   {"base_url": "https://ossworks.atlassian.net", "email": "you@x.io", "api_token": "..."}
 
 Lệnh (chỉ ĐỌC, trừ khi ghi chú GHI):
@@ -55,26 +55,10 @@ class JiraError(Exception):
 
 
 def load_config(path=None):
-    if not path and all(os.environ.get(k) for k in ("JIRA_BASE_URL", "JIRA_EMAIL", "JIRA_API_TOKEN")):
-        cfg = {"base_url": os.environ["JIRA_BASE_URL"], "email": os.environ["JIRA_EMAIL"],
-               "api_token": os.environ["JIRA_API_TOKEN"]}
-    else:
-        cands = [path] if path else [
-            os.path.join(os.getcwd(), "jira_config.json"),
-            os.path.join(os.path.dirname(os.path.abspath(__file__)), "jira_config.json"),
-            os.path.expanduser("~/Projects/CLAUDE/jira_config.json"),
-            os.path.expanduser("~/.jira_config.json")]
-        cfg = {}
-        for c in cands:
-            if c and os.path.isfile(c):
-                with open(c, encoding="utf-8") as f:
-                    cfg = json.load(f)
-                break
-    miss = [k for k in ("base_url", "email", "api_token") if not cfg.get(k)]
-    if miss:
-        sys.exit(f"ERROR: thiếu {miss} trong jira_config.json (xem đầu file script).")
-    cfg["base_url"] = cfg["base_url"].rstrip("/")
-    return cfg
+    """Cùng thứ tự với jira_reader.py: --config > jira_config.json > env JIRA_* (chỉ khi không có file)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from jira_reader import load_config as _load
+    return _load(path)
 
 
 class Jira:

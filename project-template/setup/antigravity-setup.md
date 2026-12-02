@@ -17,7 +17,7 @@ Claude (Cowork or Claude Code) ──MCP──▶ antigravity-mcp-server ──�
 3. Check: `agy --version`, `agy models` (note the flash/pro model slugs), `which agy`, `which npx`.
 
 ## 2. agy permissions (no skip-permissions)
-`~/.gemini/antigravity-cli/settings.json` — allow only what's needed. agy must write `status.json`, `results.json`, `evidence/*.png`, `writeback-verify.json` into the project's run folder (see `skills/delegate-tcs-antigravity.md` §2), e.g.:
+`~/.gemini/antigravity-cli/settings.json` — allow only what's needed. agy must write `status.json`, `results.json`, `evidence/*.png`, `writeback-verify.json` into the project's run folder (see skill `run-test` → `references/antigravity.md` §2), e.g.:
 ```json
 { "permissions": { "allow": [
   "command(npx playwright)",
@@ -52,11 +52,10 @@ Note: a tool lacking permission is **soft-denied** (exit 0, only a stderr notice
 ## 3b. Or Claude Code (Terminal)
 ```bash
 npm install -g @anthropic-ai/claude-code
-cd ~/qa-runs && claude            # sign in the first time
+cd __PROJECT_DIR__ && claude      # sign in the first time
 claude mcp add antigravity -- npx -y @trishchuk/antigravity-mcp-server
 ```
-Copy `.agents/skills/execute-tcs-agent/SKILL.md` (renamed `execute-tcs-agent.md`) + `skills/delegate-tcs-antigravity.md` into `~/qa-runs`, and add to `~/qa-runs/CLAUDE.md`:
-> When running TCs: follow `delegate-tcs-antigravity.md` — delegate UI work to Antigravity; Claude only orchestrates, reviews and writes the sheet per `execute-tcs-agent.md`.
+Install the skills for Claude Code with `bash install.sh --claude-code` (repo folder). Skill `run-test` then picks up `references/antigravity.md` automatically when the antigravity tools are present.
 
 ## 4. Choosing
 | | Cowork (3a) | Claude Code (3b) |
