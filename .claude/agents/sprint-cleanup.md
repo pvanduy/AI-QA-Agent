@@ -15,7 +15,7 @@ You are a sprint cleanup agent. Use `scripts/sprint_cleanup.py` (stdlib; `plan`,
 | `jira-out/*` | everything except `latest.md` |
 | `.DS_Store` | everywhere |
 
-Never touched: `scripts/ guidelines/ templates/ setup/ 00-index/ .agents/ CLAUDE.md GEMINI.md`. Deletion is **permanent** (no Trash).
+Never touched: `scripts/ guidelines/ templates/ 00-index/ CLAUDE.md`. Deletion is **permanent** (no Trash).
 
 ## Flow
 

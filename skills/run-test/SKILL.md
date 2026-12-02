@@ -7,7 +7,7 @@ description: "Use when the user types /run-test with a Google Sheet link (option
 
 Execute manual test cases from a Google Sheet against the a2zflow web app, and write the results back to the same sheet.
 
-- **Runtime:** Claude (Cowork / Claude Code) with Claude in Chrome, or Antigravity (`references/antigravity.md`).
+- **Runtime:** Claude (Cowork / Claude Code) with Claude in Chrome.
 - **Scope:** manual execution only. Do not write automation code (§16).
 - **Default environment:** `https://dev.a2zflow.ai/en/overview`
 
@@ -56,8 +56,6 @@ Execute manual test cases from a Google Sheet against the a2zflow web app, and w
 - **Browser:** Claude in Chrome (reuses the user's Google + a2zflow sign-in). Two tabs: **SHEET** and **APP**; check the tab URL before every action. Built-in browser only if the user asks.
 - **No Sheets API** in Cowork: read/write the sheet through the browser. A Google Sheets/Drive connector, if present, may be preferred; every rule still applies.
 - One-time setup checklist and all sheet read/write mechanics: `references/sheet-io.md` — **read it before the first sheet access in a session.**
-- **Antigravity available** (`antigravity` MCP tools): follow `references/antigravity.md` (agy runs TCs, Claude reviews). It overrides §0.6.
-
 ---
 
 ## 3. Pre-flight (before executing anything)
